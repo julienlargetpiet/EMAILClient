@@ -187,7 +187,7 @@ server {
 }
 ```
 
-The `map` and `limit_req_zone` directives must be in the `http` context, outside the `server` blocks. The Debian `sites-enabled` include normally provides this context. Login requests are rate-limited per IP; this is not complete protection against distributed attacks.
+The `map` and `limit_req_zone` directives must be in the `http` context, outside the `server` blocks. The Debian `sites-enabled` include normally provides this context. Login requests are rate-limited per IP.
 
 ```bash
 sudo nginx -t && sudo systemctl reload nginx
