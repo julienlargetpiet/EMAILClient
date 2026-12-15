@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    {{ template "mail-head" . }}
+
+    <title>EMAILClient — Manage mailboxes</title>
+
+</head>
+
+<body>
+
+    {{ template "mail-topbar" . }}
+
+    <main class="page-shell mailbox-page">
+
+
+        <!-- ================================
+             Navigation
+             ================================ -->
+
+        <nav class="message-navigation">
+
+            <a class="btn"
+               href="/inbox">
+
+                ← Back to inbox
+
+            </a>
+
+            <span class="message-location">
+
+                STORAGE / MANAGEMENT
+
+            </span>
+
+        </nav>
+
+
+        <!-- ================================
+             Page heading
+             ================================ -->
+
+        <header class="mail-heading">
+
+            <div>
+
+                <p class="eyebrow">
+
+                    MAILBOX ADMINISTRATION
+
+                </p>
+
+                <h1>Manage mailboxes</h1>
+
+            </div>
+
+            <span class="mailbox-heading-pixel folder-pixel"
+                  aria-hidden="true"></span>
+
+        </header>
+
+
+        <!-- ================================
+             Status and error messages
+             ================================ -->
+
+        {{ if .Status }}
+
+            <div class="notice compose-notice"
+                 role="status">
+
+                <span class="status-pixel"
+                      aria-hidden="true"></span>
+
+                <p>{{ .Status }}</p>
+
+            </div>
+
+        {{ end }}
+
+        {{ if .Error }}
+
+            <div class="notice compose-error"
+                 role="alert">
+
+                <span class="error-pixel"
+                      aria-hidden="true">!</span>
+
+                <div>
+
+                    <strong>Operation failed</strong>
+
+                    <p>{{ .Error }}</p>
+
+                </div>
+
+            </div>
+
+        {{ end }}
+
+
+        <!-- ================================
+             Create mailbox
+             ================================ -->
+
+        <section class="panel mailbox-create">
+
+            <h2 class="panel-title">
+
+                Create mailbox
+
+                <span class="pixel-pair"
+                      aria-hidden="true"></span>
+
+            </h2>
+
+            <form class="mailbox-create-form"
+                  method="POST"
+                  action="/mailboxes">
+
+                <input type="hidden"
+                       name="action"
+                       value="create">
+
+                <div class="mailbox-create-field">
+
+                    <label for="new-mailbox">
+
+                        Mailbox name
+
+                    </label>
+
+                    <div class="mailbox-create-input">
+
+                        <span class="folder-pixel"
+                              aria-hidden="true"></span>
+
+                        <input type="text"
+                               id="new-mailbox"
+                               name="new_name"
+                               placeholder="My new mailbox..."
+                               maxlength="255"
+                               required>
+
+                        <button class="btn primary mailbox-create-button"
+                                type="submit">
+
+                            <span aria-hidden="true">+</span>
+
+                            Create
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- ================================
+             Existing mailboxes
+             ================================ -->
+
+        <section class="mailbox-directory">
+
+            <header class="mailbox-directory-heading">
+
+                <div>
+
+                    <p class="eyebrow">
+
+                        STORAGE / DIRECTORY
+
+                    </p>
+
+                    <h2>Existing mailboxes</h2>
+
+                </div>
+
+                <div class="mail-count">
+
+                    <strong>{{ len .Mailboxes }}</strong>
+
+                    <span>MAILBOXES</span>
+
+                </div>
+
+            </header>
+
+
+            <!-- ================================
+                 Mailbox management table
+                 ================================ -->
+
+            <div class="panel mailbox-table-panel">
+
+                <div class="list-title">
+
+                    <span>
+
+                        <span class="status-pixel"
+                              aria-hidden="true"></span>
+
+                        MAILBOX REGISTRY
+
+                    </span>
+
+                    <span>IMAP</span>
+
+                </div>
+
+                <div class="table-scroll"
+                     tabindex="0"
+                     role="region"
+                     aria-label="Mailbox management table">
+
+                    <table class="mailbox-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col">
+                                    Mailbox
+                                </th>
+
+                                <th scope="col">
+                                    Rename
+                                </th>
+
+                                <th scope="col">
+                                    Delete
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {{ range .Mailboxes }}
+
+                                <tr class="{{ if .ProtectionReason }}mailbox-protected{{ end }}">
+
+
+                                    <!-- ================================
+                                         Mailbox identity
+                                         ================================ -->
+
+                                    <td class="mailbox-identity-cell">
+
+                                        <div class="mailbox-identity">
+
+                                            <span class="folder-pixel"
+                                                  aria-hidden="true"></span>
+
+                                            <div>
+
+                                                <strong class="managed-mailbox-name">
+
+                                                    {{ .Name }}
+
+                                                </strong>
+
+                                                {{ if .ProtectionReason }}
+
+                                                    <span class="mailbox-protection-tag">
+
+                                                        PROTECTED
+
+                                                    </span>
+
+                                                {{ end }}
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+
+                                    <!-- ================================
+                                         Protected mailboxes
+                                         ================================ -->
+
+                                    {{ if .ProtectionReason }}
+
+                                        <td class="mailbox-protection-cell"
+                                            colspan="2">
+
+                                            <div class="mailbox-protection">
+
+                                                <span class="lock-pixel"
+                                                      aria-hidden="true"></span>
+
+                                                <span>
+
+                                                    {{ .ProtectionReason }}
+
+                                                </span>
+
+                                            </div>
+
+                                        </td>
+
+                                    {{ else }}
+
+
+                                        <!-- ================================
+                                             Rename mailbox
+                                             ================================ -->
+
+                                        <td class="mailbox-rename-cell">
+
+                                            <form class="mailbox-rename-form"
+                                                  method="POST"
+                                                  action="/mailboxes">
+
+                                                <input type="hidden"
+                                                       name="action"
+                                                       value="rename">
+
+                                                <input type="hidden"
+                                                       name="mailbox"
+                                                       value="{{ .Name }}">
+
+                                                <input type="text"
+                                                       name="new_name"
+                                                       aria-label="New name for {{ .Name }}"
+                                                       value="{{ .Name }}"
+                                                       maxlength="255"
+                                                       required>
+
+                                                <button class="btn compact mailbox-rename-button"
+                                                        type="submit">
+
+                                                    Rename
+
+                                                </button>
+
+                                            </form>
+
+                                        </td>
+
+
+                                        <!-- ================================
+                                             Delete mailbox
+                                             ================================ -->
+
+                                        <td class="mailbox-delete-cell">
+
+                                            <details class="mailbox-delete-details">
+
+                                                <summary class="btn danger compact">
+
+                                                    Delete
+
+                                                </summary>
+
+                                                <form class="mailbox-delete-form"
+                                                      method="POST"
+                                                      action="/mailboxes">
+
+                                                    <input type="hidden"
+                                                           name="action"
+                                                           value="delete">
+
+                                                    <input type="hidden"
+                                                           name="mailbox"
+                                                           value="{{ .Name }}">
+
+                                                    <label class="check-label">
+
+                                                        <input type="checkbox"
+                                                               name="confirmed"
+                                                               value="true"
+                                                               required>
+
+                                                        Confirm deletion
+
+                                                    </label>
+
+                                                    <button class="btn danger compact"
+                                                            type="submit">
+
+                                                        Delete permanently
+
+                                                    </button>
+
+                                                </form>
+
+                                            </details>
+
+                                        </td>
+
+                                    {{ end }}
+
+                                </tr>
+
+                            {{ else }}
+
+                                <tr>
+
+                                    <td class="empty-state"
+                                        colspan="3">
+
+                                        <span class="empty-pixel"
+                                              aria-hidden="true">
+
+                                            [ ]
+
+                                        </span>
+
+                                        <strong>
+
+                                            No mailboxes found.
+
+                                        </strong>
+
+                                        <span>
+
+                                            Create a mailbox to get started.
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            {{ end }}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================
+             Storage information
+             ================================ -->
+
+        <div class="mailbox-directory-note">
+
+            <span class="note-pixel"
+                  aria-hidden="true"></span>
+
+            <p>
+
+                Mailboxes live on your IMAP server.
+                Changes are reflected across your email clients.
+
+            </p>
+
+        </div>
+
+        {{ template "mail-footer" . }}
+
+    </main>
+
+</body>
+
+</html>
+
+
+

@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    {{ template "mail-head" . }}
+
+    <title>{{ .Mailbox }} - EMAILClient</title>
+
+</head>
+
+<body>
+
+    {{ template "mail-topbar" . }}
+
+    <div class="mail-layout">
+
+        <!-- ================================
+             Mailbox sidebar
+             ================================ -->
+
+        <aside class="mail-sidebar">
+
+            <a class="btn primary compose-button"
+               href="/compose">
+
+                <span aria-hidden="true">+</span>
+
+                Compose
+
+            </a>
+
+            <nav class="mailboxes panel"
+                 aria-label="Mailboxes">
+
+                <h2 class="panel-title">
+
+                    Mailboxes
+
+                    <span class="pixel-pair"
+                          aria-hidden="true"></span>
+
+                </h2>
+
+                <ul>
+
+                    {{ range .Mailboxes }}
+
+                        <li>
+
+                            <a href="/inbox?mailbox={{ . }}&amp;page=1"
+                               {{ if eq . $.Mailbox }}
+                                   aria-current="page"
+                               {{ end }}>
+
+                                <span class="folder-pixel"
+                                      aria-hidden="true"></span>
+
+                                <span class="mailbox-name">
+                                    {{ . }}
+                                </span>
+
+                                {{ with index $.UnreadCounts . }}
+
+                                    <span class="unread-count">
+                                        {{ . }}
+                                    </span>
+
+                                {{ end }}
+
+                            </a>
+
+                        </li>
+
+                    {{ end }}
+
+                </ul>
+
+                <a class="sidebar-manage"
+                   href="/mailboxes">
+
+                    + Manage mailboxes
+
+                </a>
+
+            </nav>
+
+            <div class="sidebar-note"
+                 aria-hidden="true">
+
+                <span class="note-pixel"></span>
+
+                <span>
+                    Packets in.<br>
+                    Packets out.
+                </span>
+
+            </div>
+
+        </aside>
+
+
+        <!-- ================================
+             Main mailbox content
+             ================================ -->
+
+        <main class="mail-content"
+              id="mail-content">
+
+            <!-- Mailbox heading -->
+
+            <header class="mail-heading">
+
+                <div>
+
+                    <p class="eyebrow">
+
+                        MAILBOX /
+
+                        {{ if .Search.Active }}
+                            SEARCH
+                        {{ else }}
+                            BROWSE
+                        {{ end }}
+
+                    </p>
+
+                    <h1>{{ .Mailbox }}</h1>
+
+                </div>
+
+                <div class="mail-count">
+
+                    <strong>{{ .Total }}</strong>
+
+                    <span>
+
+                        {{ if .Search.Active }}
+                            MATCHES
+                        {{ else }}
+                            MESSAGES
+                        {{ end }}
+
+                    </span>
+
+                </div>
+
+            </header>
+
+
+            <!-- ================================
+                 Search panel
+                 ================================ -->
+
+            <form class="search-panel panel"
+                  method="GET"
+                  action="/inbox">
+
+                <input type="hidden"
+                       name="mailbox"
+                       value="{{ .Mailbox }}">
+
+                <div class="search-line">
+
+                    <span class="search-pixel"
+                          aria-hidden="true"></span>
+
+                    <input type="search"
+                           name="q"
+                           aria-label="Search emails"
+                           placeholder="Search emails..."
+                           maxlength="512"
+                           value="{{ .Search.Query }}">
+
+                    <button class="btn primary"
+                            type="submit">
+
+                        Search
+
+                    </button>
+
+                    <a class="text-link"
+                       href="/inbox?mailbox={{ .Mailbox }}">
+
+                        Clear filters
+
+                    </a>
+
+                </div>
+
+
+                <!-- Advanced search -->
+
+                <details class="advanced-search"
+                         {{ if .Search.Active }}open{{ end }}>
+
+                    <summary>Advanced search</summary>
+
+                    <div class="filter-grid">
+
+                        <label for="search-from">
+
+                            From
+
+                            <input type="text"
+                                   id="search-from"
+                                   name="from"
+                                   maxlength="512"
+                                   value="{{ .Search.From }}">
+
+                        </label>
+
+                        <label for="search-to">
+
+                            To
+
+                            <input type="text"
+                                   id="search-to"
+                                   name="to"
+                                   maxlength="512"
+                                   value="{{ .Search.To }}">
+
+                        </label>
+
+                        <label for="search-subject">
+
+                            Subject
+
+                            <input type="text"
+                                   id="search-subject"
+                                   name="subject"
+                                   maxlength="512"
+                                   value="{{ .Search.Subject }}">
+
+                        </label>
+
+                        <label for="search-body">
+
+                            Body
+
+                            <input type="text"
+                                   id="search-body"
+                                   name="body"
+                                   maxlength="512"
+                                   value="{{ .Search.Body }}">
+
+                        </label>
+
+                        <label for="start-date">
+
+                            From date
+
+                            <input type="date"
+                                   id="start-date"
+                                   name="start_date"
+                                   value="{{ .Search.StartDate }}">
+
+                        </label>
+
+                        <label for="end-date">
+
+                            To date
+
+                            <input type="date"
+                                   id="end-date"
+                                   name="end_date"
+                                   value="{{ .Search.EndDate }}">
+
+                        </label>
+
+                        <label for="read-status">
+
+                            Read status
+
+                            <select id="read-status"
+                                    name="read_status">
+
+                                <option value="">
+                                    All messages
+                                </option>
+
+                                <option value="read"
+                                    {{ if eq .Search.ReadStatus "read" }}
+                                        selected
+                                    {{ end }}>
+
+                                    Read
+
+                                </option>
+
+                                <option value="unread"
+                                    {{ if eq .Search.ReadStatus "unread" }}
+                                        selected
+                                    {{ end }}>
+
+                                    Unread
+
+                                </option>
+
+                            </select>
+
+                        </label>
+
+                        <div class="filter-flags">
+
+                            <label class="check-label">
+
+                                <input type="checkbox"
+                                       name="starred"
+                                       value="true"
+                                       {{ if .Search.Starred }}
+                                           checked
+                                       {{ end }}>
+
+                                Starred only
+
+                            </label>
+
+                            <label class="check-label">
+
+                                <input type="checkbox"
+                                       name="answered"
+                                       value="true"
+                                       {{ if .Search.Answered }}
+                                           checked
+                                       {{ end }}>
+
+                                Answered only
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <button class="btn primary"
+                            type="submit">
+
+                        Apply filters
+
+                    </button>
+
+                </details>
+
+            </form>
+
+
+            <!-- ================================
+                 Bulk message operations
+                 ================================ -->
+
+            {{ if .Messages }}
+
+                <form class="bulk-panel panel"
+                      id="bulk-form"
+                      method="POST"
+                      action="/message/bulk">
+
+                    <input type="hidden"
+                           name="search"
+                           value="{{ .SearchQuery }}">
+
+                    <input type="hidden"
+                           name="mailbox"
+                           value="{{ .Mailbox }}">
+
+                    <input type="hidden"
+                           name="uidvalidity"
+                           value="{{ .UIDValidity }}">
+
+                    <input type="hidden"
+                           name="page"
+                           value="{{ .CurrentPage }}">
+
+                    <div class="bulk-title">
+
+                        <span class="status-pixel"
+                              aria-hidden="true"></span>
+
+                        SELECTION
+
+                        <output id="selection-count"
+                                aria-live="polite">
+
+                            0 selected
+
+                        </output>
+
+                    </div>
+
+                    <div class="bulk-actions">
+
+                        <!-- Message flags -->
+
+                        <div class="action-group">
+
+                            <button class="btn compact"
+                                    type="submit"
+                                    name="action"
+                                    value="read">
+
+                                Mark read
+
+                            </button>
+
+                            <button class="btn compact"
+                                    type="submit"
+                                    name="action"
+                                    value="unread">
+
+                                Mark unread
+
+                            </button>
+
+                            <button class="btn compact"
+                                    type="submit"
+                                    name="action"
+                                    value="star">
+
+                                Star
+
+                            </button>
+
+                            <button class="btn compact"
+                                    type="submit"
+                                    name="action"
+                                    value="unstar">
+
+                                Unstar
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- Move messages -->
+
+                        {{ if .MoveDestinations }}
+
+                            <div class="action-group move-group">
+
+                                <select name="destination"
+                                        aria-label="Move destination">
+
+                                    <option value="">
+                                        Select mailbox
+                                    </option>
+
+                                    {{ range .MoveDestinations }}
+
+                                        <option value="{{ . }}">
+                                            {{ . }}
+                                        </option>
+
+                                    {{ end }}
+
+                                </select>
+
+                                <button class="btn compact"
+                                        type="submit"
+                                        name="action"
+                                        value="move">
+
+                                    Move
+
+                                </button>
+
+                            </div>
+
+                        {{ end }}
+
+
+                        <!-- Move to trash -->
+
+                        {{ if .TrashMailbox }}
+
+                            <button class="btn danger compact"
+                                    type="submit"
+                                    name="action"
+                                    value="trash">
+
+                                Trash
+
+                            </button>
+
+                        {{ end }}
+
+
+                        <!-- Permanent deletion -->
+
+                        {{ if .IsTrash }}
+
+                            <div class="action-group">
+
+                                <label class="check-label">
+
+                                    <input type="checkbox"
+                                           name="confirmed"
+                                           value="true">
+
+                                    Confirm permanent deletion
+
+                                </label>
+
+                                <button class="btn danger compact"
+                                        type="submit"
+                                        name="action"
+                                        value="delete">
+
+                                    Delete permanently
+
+                                </button>
+
+                            </div>
+
+                        {{ end }}
+
+                    </div>
+
+                </form>
+
+            {{ end }}
+
+
+            <!-- ================================
+                 Message buffer
+                 ================================ -->
+
+            <section class="message-list panel"
+                     aria-label="Messages">
+
+                <div class="list-title">
+
+                    <span>
+
+                        <span class="status-pixel"
+                              aria-hidden="true"></span>
+
+                        MESSAGE BUFFER
+
+                    </span>
+
+                    <span>
+                        PAGE {{ .CurrentPage }} / {{ .TotalPages }}
+                    </span>
+
+                </div>
+
+                <div class="table-scroll"
+                     tabindex="0"
+                     role="region"
+                     aria-label="Scrollable message table">
+
+                    <table class="mail-table">
+
+                        <!-- Table header -->
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col"
+                                    class="col-check">
+
+                                    <input type="checkbox"
+                                           id="select-all"
+                                           aria-label="Select all messages"
+                                           {{ if not .Messages }}
+                                               disabled
+                                           {{ end }}>
+
+                                </th>
+
+                                <th scope="col"
+                                    class="col-uid">
+
+                                    UID
+
+                                </th>
+
+                                <th scope="col"
+                                    class="col-address">
+
+                                    {{ if or (eq .Mailbox "Sent") (eq .Mailbox "Drafts") }}
+
+                                        To
+
+                                    {{ else }}
+
+                                        From
+
+                                    {{ end }}
+
+                                </th>
+
+                                <th scope="col">
+
+                                    Subject
+
+                                </th>
+
+                                <th scope="col"
+                                    class="col-date">
+
+                                    Date
+
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <!-- Message rows -->
+
+                        <tbody>
+
+                            {{ range .Messages }}
+
+                                {{ if .Envelope }}
+
+                                    <tr class="{{ if not (hasFlag .Flags "\\Seen") }}is-unread{{ end }}">
+
+                                        <!-- Selection checkbox -->
+
+                                        <td class="check-cell">
+
+                                            <input type="checkbox"
+                                                   form="bulk-form"
+                                                   name="uids"
+                                                   value="{{ .UID }}"
+                                                   aria-label="Select message {{ .UID }}">
+
+                                        </td>
+
+
+                                        <!-- UID -->
+
+                                        <td class="uid-cell">
+
+                                            {{ .UID }}
+
+                                        </td>
+
+
+                                        <!-- Sender or recipient -->
+
+                                        <td class="address-cell">
+
+                                            {{ if or (eq $.Mailbox "Sent") (eq $.Mailbox "Drafts") }}
+
+                                                {{ range $i, $address := .Envelope.To }}
+
+                                                    {{ if $i }}, {{ end }}{{ $address.Addr }}
+
+                                                {{ else }}
+
+                                                    <span class="muted">—</span>
+
+                                                {{ end }}
+
+                                            {{ else }}
+
+                                                {{ range $i, $address := .Envelope.From }}
+
+                                                    {{ if $i }}, {{ end }}{{ $address.Addr }}
+
+                                                {{ else }}
+
+                                                    <span class="muted">—</span>
+
+                                                {{ end }}
+
+                                            {{ end }}
+
+                                        </td>
+
+
+                                        <!-- Subject and message flags -->
+
+                                        <td class="subject-cell">
+
+                                            <a class="message-link"
+                                               href="/message?mailbox={{ $.Mailbox }}&amp;uid={{ .UID }}&amp;uidvalidity={{ $.UIDValidity }}&amp;page={{ $.CurrentPage }}&amp;search={{ $.SearchQuery }}">
+
+                                                {{ if not (hasFlag .Flags "\\Seen") }}
+
+                                                    <span class="unread-pixel"
+                                                          aria-label="Unread"></span>
+
+                                                {{ end }}
+
+                                                {{ if hasFlag .Flags "\\Flagged" }}
+
+                                                    <span class="message-flag"
+                                                          title="Starred message"
+                                                          aria-label="Starred">
+
+                                                        ★
+
+                                                    </span>
+
+                                                {{ end }}
+
+                                                {{ if hasFlag .Flags "\\Answered" }}
+
+                                                    <span class="message-flag"
+                                                          title="Answered"
+                                                          aria-label="Answered">
+
+                                                        ↩
+
+                                                    </span>
+
+                                                {{ end }}
+
+                                                <span class="subject-text">
+
+                                                    {{ if .Envelope.Subject }}
+
+                                                        {{ .Envelope.Subject }}
+
+                                                    {{ else }}
+
+                                                        (No subject)
+
+                                                    {{ end }}
+
+                                                </span>
+
+                                            </a>
+
+                                        </td>
+
+
+                                        <!-- Date -->
+
+                                        <td class="date-cell">
+
+                                            {{ .Envelope.Date.Format "2006-01-02 15:04" }}
+
+                                        </td>
+
+                                    </tr>
+
+                                {{ end }}
+
+                            {{ else }}
+
+                                <!-- Empty mailbox or search results -->
+
+                                <tr>
+
+                                    <td class="empty-state"
+                                        colspan="5">
+
+                                        <span class="empty-pixel"
+                                              aria-hidden="true">
+
+                                            [ ]
+
+                                        </span>
+
+                                        {{ if $.Search.Active }}
+
+                                            <strong>
+                                                No matching messages.
+                                            </strong>
+
+                                            <span>
+                                                Try another search or clear the filters.
+                                            </span>
+
+                                        {{ else }}
+
+                                            <strong>
+                                                Nothing in this mailbox.
+                                            </strong>
+
+                                            <span>
+                                                The buffer is empty.
+                                            </span>
+
+                                        {{ end }}
+
+                                    </td>
+
+                                </tr>
+
+                            {{ end }}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- ================================
+                     Pagination
+                     ================================ -->
+
+                <nav class="pagination"
+                     aria-label="Pagination">
+
+                    {{ if .HasPrevious }}
+
+                        <a class="btn page-arrow"
+                           href="{{ .PageURL .PreviousPage }}"
+                           aria-label="Previous page">
+
+                            ←
+
+                        </a>
+
+                    {{ end }}
+
+                    {{ range .Pagination }}
+
+                        {{ if eq . 0 }}
+
+                            <span class="pagination-ellipsis">
+                                …
+                            </span>
+
+                        {{ else if eq . $.CurrentPage }}
+
+                            <span class="pagination-current"
+                                  aria-current="page">
+
+                                {{ . }}
+
+                            </span>
+
+                        {{ else }}
+
+                            <a class="btn page-number"
+                               href="{{ $.PageURL . }}">
+
+                                {{ . }}
+
+                            </a>
+
+                        {{ end }}
+
+                    {{ end }}
+
+                    {{ if .HasNext }}
+
+                        <a class="btn page-arrow"
+                           href="{{ .PageURL .NextPage }}"
+                           aria-label="Next page">
+
+                            →
+
+                        </a>
+
+                    {{ end }}
+
+                </nav>
+
+            </section>
+
+            {{ template "mail-footer" . }}
+
+        </main>
+
+    </div>
+
+    <script src="/static/js/inbox.js" defer></script>
+
+</body>
+
+</html>
+
+

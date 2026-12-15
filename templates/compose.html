@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    {{ template "mail-head" . }}
+
+    <title>EMAILClient — Compose</title>
+
+</head>
+
+<body>
+
+    {{ template "mail-topbar" . }}
+
+    <main class="page-shell compose-page">
+
+
+        <!-- ================================
+             Navigation
+             ================================ -->
+
+        <nav class="message-navigation">
+
+            <a class="btn"
+               href="/inbox">
+
+                ← Back to inbox
+
+            </a>
+
+            <span class="message-location">
+
+                OUTGOING / EDITOR
+
+            </span>
+
+        </nav>
+
+
+        <!-- ================================
+             Composition heading
+             ================================ -->
+
+        <header class="mail-heading">
+
+            <div>
+
+                <p class="eyebrow">
+
+                    COMPOSITION BUFFER
+
+                </p>
+
+                <h1>
+
+                    {{ if .Reply }}
+
+                        {{ if eq .Reply.Mode "reply-all" }}
+
+                            Reply All
+
+                        {{ else if eq .Reply.Mode "forward" }}
+
+                            Forward
+
+                        {{ else if eq .Reply.Mode "draft" }}
+
+                            Edit draft
+
+                        {{ else }}
+
+                            Reply
+
+                        {{ end }}
+
+                    {{ else }}
+
+                        New message
+
+                    {{ end }}
+
+                </h1>
+
+            </div>
+
+            <span class="compose-pixel"
+                  aria-hidden="true"></span>
+
+        </header>
+
+
+        <!-- ================================
+             Status and error messages
+             ================================ -->
+
+        {{ if .Status }}
+
+            <div class="notice compose-notice"
+                 role="status">
+
+                <span class="status-pixel"
+                      aria-hidden="true"></span>
+
+                <p>{{ .Status }}</p>
+
+            </div>
+
+        {{ end }}
+
+        {{ if .Error }}
+
+            <div class="notice compose-error"
+                 role="alert">
+
+                <span class="error-pixel"
+                      aria-hidden="true">!</span>
+
+                <div>
+
+                    <strong>Operation failed</strong>
+
+                    <p>{{ .Error }}</p>
+
+                </div>
+
+            </div>
+
+        {{ end }}
+
+
+        <!-- ================================
+             Composition form
+             ================================ -->
+
+        <form class="compose-form"
+              method="POST"
+              action="/compose"
+              enctype="multipart/form-data">
+
+
+            <!-- Original message identifiers -->
+
+            {{ with .Reply }}
+
+                <input type="hidden"
+                       name="mode"
+                       value="{{ .Mode }}">
+
+                <input type="hidden"
+                       name="mailbox"
+                       value="{{ .Mailbox }}">
+
+                <input type="hidden"
+                       name="uid"
+                       value="{{ .UID }}">
+
+                <input type="hidden"
+                       name="uidvalidity"
+                       value="{{ .UIDValidity }}">
+
+            {{ end }}
+
+
+            <!-- ================================
+                 Envelope
+                 ================================ -->
+
+            <section class="panel compose-envelope">
+
+                <h2 class="panel-title">
+
+                    Envelope
+
+                    <span class="pixel-pair"
+                          aria-hidden="true"></span>
+
+                </h2>
+
+                <div class="compose-envelope-fields">
+
+
+                    <!-- Sender -->
+
+                    <div class="compose-field">
+
+                        <span class="compose-field-label">
+
+                            From
+
+                        </span>
+
+                        <div class="compose-sender">
+
+                            <span class="status-pixel"
+                                  aria-hidden="true"></span>
+
+                            {{ .From }}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Recipients -->
+
+                    <div class="compose-field">
+
+                        <label for="to"
+                               class="compose-field-label">
+
+                            To
+
+                        </label>
+
+                        <input type="text"
+                               id="to"
+                               name="to"
+                               placeholder="recipient@example.com"
+                               value="{{ .To }}"
+                               required>
+
+                    </div>
+
+
+                    <!-- CC -->
+
+                    <div class="compose-field">
+
+                        <label for="cc"
+                               class="compose-field-label">
+
+                            CC
+
+                        </label>
+
+                        <input type="text"
+                               id="cc"
+                               name="cc"
+                               placeholder="Optional"
+                               value="{{ .CC }}">
+
+                    </div>
+
+
+                    <!-- BCC -->
+
+                    <div class="compose-field">
+
+                        <label for="bcc"
+                               class="compose-field-label">
+
+                            BCC
+
+                        </label>
+
+                        <input type="text"
+                               id="bcc"
+                               name="bcc"
+                               placeholder="Optional / hidden recipients"
+                               value="{{ .BCC }}">
+
+                    </div>
+
+
+                    <!-- Subject -->
+
+                    <div class="compose-field subject-field">
+
+                        <label for="subject"
+                               class="compose-field-label">
+
+                            Subject
+
+                        </label>
+
+                        <input type="text"
+                               id="subject"
+                               name="subject"
+                               placeholder="Subject of your message..."
+                               value="{{ .Subject }}">
+
+                    </div>
+
+                </div>
+
+                <div class="compose-envelope-note">
+
+                    Separate multiple recipients with commas.
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================
+                 Message editor
+                 ================================ -->
+
+            <section class="panel compose-editor">
+
+                <h2 class="panel-title">
+
+                    Message editor
+
+                    <span class="pixel-pair"
+                          aria-hidden="true"></span>
+
+                </h2>
+
+
+                <!-- Editor toolbar -->
+
+                <div class="editor-toolbar">
+
+                    <div class="editor-format">
+
+                        <label for="format">
+
+                            FORMAT
+
+                        </label>
+
+                        <select id="format"
+                                name="format">
+
+                            <option value="plain"
+                                {{ if eq .Format "plain" }}selected{{ end }}>
+
+                                Plain text
+
+                            </option>
+
+                            <option value="markdown"
+                                {{ if eq .Format "markdown" }}selected{{ end }}>
+
+                                Markdown
+
+                            </option>
+
+                            <option value="html"
+                                {{ if eq .Format "html" }}selected{{ end }}>
+
+                                HTML
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <span class="editor-mode">
+
+                        <span class="status-pixel"
+                              aria-hidden="true"></span>
+
+                        EDIT MODE
+
+                    </span>
+
+                </div>
+
+
+                <!-- Message body -->
+
+                <textarea id="text"
+                          name="text"
+                          aria-label="Message body"
+                          rows="20"
+                          spellcheck="true"
+                          placeholder="Start writing here...">{{ .Text }}</textarea>
+
+
+                <!-- Editor status bar -->
+
+                <div class="editor-statusbar">
+
+                    <span>
+
+                        UTF-8
+
+                    </span>
+
+                    <span>
+
+                        MESSAGE BUFFER
+
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================
+                 Attachments
+                 ================================ -->
+
+            <section class="panel compose-attachments">
+
+                <h2 class="panel-title">
+
+                    Attachments
+
+                    <span class="pixel-pair"
+                          aria-hidden="true"></span>
+
+                </h2>
+
+                <div class="compose-attachments-content">
+
+
+                    <!-- Existing attachments -->
+
+                    {{ if .Reply }}
+
+                        {{ if or
+                            (eq .Reply.Mode "forward")
+                            (eq .Reply.Mode "draft") }}
+
+                            <div class="original-attachments">
+
+                                <label class="check-label">
+
+                                    <input type="checkbox"
+                                           name="include_original_attachments"
+                                           value="true"
+                                           {{ if .IncludeOriginalAttachments }}
+                                               checked
+                                           {{ end }}>
+
+                                    {{ if eq .Reply.Mode "draft" }}
+
+                                        Keep existing attachments
+
+                                    {{ else }}
+
+                                        Include original attachments
+
+                                    {{ end }}
+
+                                </label>
+
+                            </div>
+
+                        {{ end }}
+
+                    {{ end }}
+
+
+                    <!-- File selector -->
+
+                    <div class="attachment-picker">
+
+                        <span class="attachment-pixel"
+                              aria-hidden="true"></span>
+
+                        <div class="attachment-picker-fields">
+
+                            <label for="attachments">
+
+                                Attach files
+
+                            </label>
+
+                            <input type="file"
+                                   id="attachments"
+                                   name="attachments"
+                                   multiple>
+
+                            <p class="attachment-meta">
+
+                                Maximum total attachment size: 15 MiB.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================
+                 Send and save actions
+                 ================================ -->
+
+            <div class="compose-actions">
+
+                <div class="compose-action-buttons">
+
+                    <button class="btn primary send-button"
+                            type="submit"
+                            name="action"
+                            value="send">
+
+                        Send email
+
+                        <span aria-hidden="true">→</span>
+
+                    </button>
+
+                    <button class="btn draft-button"
+                            type="submit"
+                            name="action"
+                            value="draft"
+                            formnovalidate>
+
+                        Save draft
+
+                    </button>
+
+                </div>
+
+                <span class="compose-action-note">
+
+                    WRITE. SEND. REPEAT.
+
+                </span>
+
+            </div>
+
+        </form>
+
+        {{ template "mail-footer" . }}
+
+    </main>
+
+</body>
+
+</html>

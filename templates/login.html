@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    {{ template "mail-head" . }}
+
+    <title>EMAILClient — Login</title>
+
+</head>
+
+<body class="login-page">
+
+
+    <!-- ================================
+         Public topbar
+         ================================ -->
+
+    <header class="topbar">
+
+        <div class="topbar-inner">
+
+            {{ template "mail-brand" . }}
+
+            <button type="button"
+                    class="btn theme-toggle"
+                    data-theme-toggle
+                    aria-label="Switch color theme">
+
+                Theme
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- ================================
+         Authentication terminal
+         ================================ -->
+
+    <main class="login-wrapper">
+
+        <div class="login-container">
+
+
+            <!-- Terminal heading -->
+
+            <div class="login-heading">
+
+                <span class="login-lock lock-pixel"
+                      aria-hidden="true"></span>
+
+                <p class="eyebrow">
+
+                    SESSION / AUTHENTICATION
+
+                </p>
+
+                <h1>Welcome back.</h1>
+
+                <p class="login-subtitle">
+
+                    Your mail awaits.
+
+                </p>
+
+            </div>
+
+
+            <!-- ================================
+                 Login panel
+                 ================================ -->
+
+            <section class="login-card panel">
+
+                <h2 class="panel-title">
+
+                    Authentication
+
+                    <span class="pixel-pair"
+                          aria-hidden="true"></span>
+
+                </h2>
+
+                <div class="login-card-content">
+
+
+                    <!-- Authentication errors -->
+
+                    {{ if . }}
+
+                        {{ if .Error }}
+
+                            <div class="notice login-error"
+                                 role="alert">
+
+                                <span class="error-pixel"
+                                      aria-hidden="true">!</span>
+
+                                <div>
+
+                                    <strong>Access denied</strong>
+
+                                    <p>{{ .Error }}</p>
+
+                                </div>
+
+                            </div>
+
+                        {{ end }}
+
+                    {{ end }}
+
+
+                    <!-- ================================
+                         Login form
+                         ================================ -->
+
+                    <form class="login-form"
+                          method="POST"
+                          action="/login">
+
+
+                        <!-- Username -->
+
+                        <div class="form-group">
+
+                            <label for="username">
+
+                                Username
+
+                            </label>
+
+                            <input type="text"
+                                   id="username"
+                                   name="username"
+                                   autocomplete="username"
+                                   placeholder="Your username"
+                                   required>
+
+                        </div>
+
+
+                        <!-- Password -->
+
+                        <div class="form-group">
+
+                            <label for="password">
+
+                                Password
+
+                            </label>
+
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   autocomplete="current-password"
+                                   placeholder="Your password"
+                                   required>
+
+                        </div>
+
+
+                        <!-- Login button -->
+
+                        <button class="btn primary login-button"
+                                type="submit">
+
+                            Login
+
+                            <span aria-hidden="true">→</span>
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- Terminal status bar -->
+
+                <div class="login-statusbar">
+
+                    <span>
+
+                        <span class="status-pixel"
+                              aria-hidden="true"></span>
+
+                        AUTH REQUIRED
+
+                    </span>
+
+                    <span>
+
+                        [ LOCKED ]
+
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================
+                 Decorative footer
+                 ================================ -->
+
+            <div class="login-note">
+
+                <span class="note-pixel"
+                      aria-hidden="true"></span>
+
+                <span>
+
+                    NO CLOUD. JUST MAIL.
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <div class="login-footer">
+
+        {{ template "mail-footer" . }}
+
+    </div>
+
+</body>
+
+</html>

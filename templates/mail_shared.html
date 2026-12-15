@@ -1,0 +1,140 @@
+<!-- ================================
+     Shared document head
+     ================================ -->
+
+{{ define "mail-head" }}
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <script src="/static/js/theme.js"></script>
+
+    <link rel="stylesheet" href="/static/css/mail.css">
+
+{{ end }}
+
+
+<!-- ================================
+     Brand and pixel-art logo
+     ================================ -->
+
+{{ define "mail-brand" }}
+
+    <a class="mail-brand"
+       href="/inbox"
+       aria-label="EMAILClient home">
+
+        <svg class="pixel-logo"
+             viewBox="0 0 24 24"
+             width="36"
+             height="36"
+             aria-hidden="true"
+             shape-rendering="crispEdges">
+
+            <!-- Envelope outline -->
+
+            <path fill="currentColor"
+                  d="M2 5h20v14H2z"/>
+
+            <!-- Envelope background -->
+
+            <path fill="var(--bg-main)"
+                  d="M4 7h16v10H4z"/>
+
+            <!-- Pixelated envelope flap -->
+
+            <path fill="currentColor"
+                  d="M4 7h2v2H4z
+                     m2 2h2v2H6z
+                     m2 2h2v2H8z
+                     m2 2h4v2h-4z
+                     m4-2h2v2h-2z
+                     m2-2h2v2h-2z
+                     m2-2h2v2h-2z"/>
+
+            <!-- Decorative red pixel -->
+
+            <path fill="var(--accent)"
+                  d="M17 15h5v5h-5z"/>
+
+        </svg>
+
+        <span>
+            EMAIL<span class="brand-accent">Client</span>
+
+            <small>PERSONAL MAIL TERMINAL</small>
+        </span>
+
+    </a>
+
+{{ end }}
+
+
+<!-- ================================
+     Application topbar
+     ================================ -->
+
+{{ define "mail-topbar" }}
+
+    <header class="topbar">
+
+        <div class="topbar-inner">
+
+            {{ template "mail-brand" . }}
+
+            <nav class="topbar-actions"
+                 aria-label="Application">
+
+                <a class="btn topbar-link"
+                   href="/inbox">
+                    Mail
+                </a>
+
+                <a class="btn topbar-link"
+                   href="/mailboxes">
+                    Manage
+                </a>
+
+                <button type="button"
+                        class="btn theme-toggle"
+                        data-theme-toggle
+                        aria-label="Switch color theme">
+
+                    Theme
+
+                </button>
+
+                <form method="POST" action="/logout">
+
+                    <button class="btn" type="submit">
+                        Logout
+                    </button>
+
+                </form>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+{{ end }}
+
+
+<!-- ================================
+     Application footer
+     ================================ -->
+
+{{ define "mail-footer" }}
+
+    <footer class="mail-footer">
+
+        <span>EMAILClient / Go + IMAP + SMTP</span>
+
+        <span>NO CLOUD. JUST MAIL.</span>
+
+    </footer>
+
+{{ end }}

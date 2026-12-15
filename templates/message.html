@@ -1,0 +1,1158 @@
+<!-- ================================
+     Shared message form fields
+     ================================ -->
+
+{{ define "message-hidden-fields" }}
+
+    <input type="hidden"
+           name="search"
+           value="{{ .SearchQuery }}">
+
+    <input type="hidden"
+           name="mailbox"
+           value="{{ .Mailbox }}">
+
+    <input type="hidden"
+           name="uid"
+           value="{{ .Message.UID }}">
+
+    <input type="hidden"
+           name="uidvalidity"
+           value="{{ .UIDValidity }}">
+
+    <input type="hidden"
+           name="page"
+           value="{{ .Page }}">
+
+{{ end }}
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    {{ template "mail-head" . }}
+
+    <title>EMAILClient — Message</title>
+
+</head>
+
+<body>
+
+    {{ template "mail-topbar" . }}
+
+    <main class="page-shell message-page">
+
+
+        <!-- ================================
+             Navigation
+             ================================ -->
+
+        <nav class="message-navigation">
+
+            <a class="btn"
+               href="{{ .BackURL }}">
+
+                ← Back to mailbox
+
+            </a>
+
+            <span class="message-location">
+
+                {{ .Mailbox }} / UID {{ .Message.UID }}
+
+            </span>
+
+        </nav>
+
+
+        <!-- ================================
+             Message heading
+             ================================ -->
+
+        <header class="mail-heading">
+
+            <div>
+
+                <p class="eyebrow">
+                    MESSAGE / READING
+                </p>
+
+                <h1>
+
+                    {{ with .Message.Envelope }}
+
+                        {{ if .Subject }}
+                            {{ .Subject }}
+                        {{ else }}
+                            (No subject)
+                        {{ end }}
+
+                    {{ else }}
+
+                        (No subject)
+
+                    {{ end }}
+
+                </h1>
+
+            </div>
+
+        </header>
+
+
+        <!-- ================================
+             Message metadata
+             ================================ -->
+
+        <section class="panel message-metadata">
+
+            <h2 class="panel-title">
+
+                Envelope
+
+                <span class="pixel-pair"
+                      aria-hidden="true"></span>
+
+            </h2>
+
+            {{ with .Message.Envelope }}
+
+                <dl class="message-meta-grid">
+
+                    <dt>From</dt>
+
+                    <dd>
+
+                        {{ range $index, $address := .From }}
+
+                            {{ if $index }}, {{ end }}
+
+                            {{ if $address.Name }}
+
+                                {{ $address.Name }}
+                                &lt;{{ $address.Addr }}&gt;
+
+                            {{ else }}
+
+                                {{ $address.Addr }}
+
+                            {{ end }}
+
+                        {{ end }}
+
+                    </dd>
+
+
+                    <dt>To</dt>
+
+                    <dd>
+
+                        {{ range $index, $address := .To }}
+
+                            {{ if $index }}, {{ end }}
+                            {{ $address.Addr }}
+
+                        {{ end }}
+
+                    </dd>
+
+
+                    {{ if .Cc }}
+
+                        <dt>CC</dt>
+
+                        <dd>
+
+                            {{ range $index, $address := .Cc }}
+
+                                {{ if $index }}, {{ end }}
+                                {{ $address.Addr }}
+
+                            {{ end }}
+
+                        </dd>
+
+                    {{ end }}
+
+
+                    {{ if .Bcc }}
+
+                        <dt>BCC</dt>
+
+                        <dd>
+
+                            {{ range $index, $address := .Bcc }}
+
+                                {{ if $index }}, {{ end }}
+
+                                {{ if $address.Name }}
+
+                                    {{ $address.Name }}
+                                    &lt;{{ $address.Addr }}&gt;
+
+                                {{ else }}
+
+                                    {{ $address.Addr }}
+
+                                {{ end }}
+
+                            {{ end }}
+
+                        </dd>
+
+                    {{ end }}
+
+
+                    <dt>Date</dt>
+
+                    <dd class="message-date">
+
+                        {{ .Date.Format "2006-01-02 15:04" }}
+
+                    </dd>
+
+                </dl>
+
+            {{ else }}
+
+                <p class="notice">
+                    No envelope available.
+                </p>
+
+            {{ end }}
+
+
+            <!-- Message status indicators -->
+
+            <div class="message-status">
+
+                {{ if hasFlag .Message.Flags "\\Seen" }}
+
+                    <span class="message-tag">
+                        READ
+                    </span>
+
+                {{ else }}
+
+                    <span class="message-tag accent-tag">
+                        UNREAD
+                    </span>
+
+                {{ end }}
+
+                {{ if hasFlag .Message.Flags "\\Flagged" }}
+
+                    <span class="message-tag accent-tag">
+                        ★ STARRED
+                    </span>
+
+                {{ end }}
+
+                {{ if hasFlag .Message.Flags "\\Answered" }}
+
+                    <span class="message-tag">
+                        ANSWERED
+                    </span>
+
+                {{ end }}
+
+                {{ if hasFlag .Message.Flags "\\Draft" }}
+
+                    <span class="message-tag accent-tag">
+                        DRAFT
+                    </span>
+
+                {{ end }}
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================
+             Composition actions
+             ================================ -->
+
+        <nav class="toolbar message-reply-toolbar"
+             aria-label="Reply and forwarding">
+
+            <a class="btn primary"
+               href="/compose?mode=reply&amp;mailbox={{ .Mailbox }}&amp;uid={{ .Message.UID }}&amp;uidvalidity={{ .UIDValidity }}">
+
+                ↩ Reply
+
+            </a>
+
+            <a class="btn"
+               href="/compose?mode=reply-all&amp;mailbox={{ .Mailbox }}&amp;uid={{ .Message.UID }}&amp;uidvalidity={{ .UIDValidity }}">
+
+                Reply All
+
+            </a>
+
+            <a class="btn"
+               href="/compose?mode=forward&amp;mailbox={{ .Mailbox }}&amp;uid={{ .Message.UID }}&amp;uidvalidity={{ .UIDValidity }}">
+
+                Forward →
+
+            </a>
+
+            {{ if hasFlag .Message.Flags "\\Draft" }}
+
+                <a class="btn primary"
+                   href="/compose?mode=draft&amp;mailbox={{ .Mailbox }}&amp;uid={{ .Message.UID }}&amp;uidvalidity={{ .UIDValidity }}">
+
+                    Edit draft
+
+                </a>
+
+            {{ end }}
+
+        </nav>
+
+
+        <!-- ================================
+             Message operations
+             ================================ -->
+
+        <section class="panel message-operations">
+
+            <h2 class="panel-title">
+
+                Operations
+
+                <span class="pixel-pair"
+                      aria-hidden="true"></span>
+
+            </h2>
+
+            <div class="toolbar message-operation-list">
+
+
+                <!-- Read / unread -->
+
+                <form method="POST"
+                      action="/message/seen">
+
+                    {{ template "message-hidden-fields" . }}
+
+                    {{ if hasFlag .Message.Flags "\\Seen" }}
+
+                        <button class="btn compact"
+                                type="submit"
+                                name="enabled"
+                                value="false">
+
+                            Mark unread
+
+                        </button>
+
+                    {{ else }}
+
+                        <button class="btn compact"
+                                type="submit"
+                                name="enabled"
+                                value="true">
+
+                            Mark read
+
+                        </button>
+
+                    {{ end }}
+
+                </form>
+
+
+                <!-- Star / unstar -->
+
+                <form method="POST"
+                      action="/message/flagged">
+
+                    {{ template "message-hidden-fields" . }}
+
+                    {{ if hasFlag .Message.Flags "\\Flagged" }}
+
+                        <button class="btn compact"
+                                type="submit"
+                                name="enabled"
+                                value="false">
+
+                            ★ Unstar
+
+                        </button>
+
+                    {{ else }}
+
+                        <button class="btn compact"
+                                type="submit"
+                                name="enabled"
+                                value="true">
+
+                            ☆ Star
+
+                        </button>
+
+                    {{ end }}
+
+                </form>
+
+
+                <!-- Move to mailbox -->
+
+                {{ if .MoveDestinations }}
+
+                    <form class="action-group move-group"
+                          method="POST"
+                          action="/message/move">
+
+                        {{ template "message-hidden-fields" . }}
+
+                        <select id="move-destination"
+                                name="destination"
+                                aria-label="Move to mailbox"
+                                required>
+
+                            <option value="" disabled selected>
+                                Select mailbox
+                            </option>
+
+                            {{ range .MoveDestinations }}
+
+                                <option value="{{ . }}">
+                                    {{ . }}
+                                </option>
+
+                            {{ end }}
+
+                        </select>
+
+                        <button class="btn compact"
+                                type="submit">
+
+                            Move
+
+                        </button>
+
+                    </form>
+
+                {{ end }}
+
+
+                <!-- Move to Trash -->
+
+                {{ if .TrashMailbox }}
+
+                    <form method="POST"
+                          action="/message/move">
+
+                        {{ template "message-hidden-fields" . }}
+
+                        <input type="hidden"
+                               name="destination"
+                               value="{{ .TrashMailbox }}">
+
+                        <button class="btn danger compact"
+                                type="submit">
+
+                            Trash
+
+                        </button>
+
+                    </form>
+
+                {{ end }}
+
+            </div>
+
+
+            <!-- Permanent deletion -->
+
+            {{ if .IsTrash }}
+
+                <details class="message-delete-zone">
+
+                    <summary>
+                        Permanent deletion
+                    </summary>
+
+                    <form method="POST"
+                          action="/message/delete">
+
+                        {{ template "message-hidden-fields" . }}
+
+                        <label class="check-label">
+
+                            <input type="checkbox"
+                                   name="confirmed"
+                                   value="true"
+                                   required>
+
+                            I understand that this message
+                            will be permanently deleted.
+
+                        </label>
+
+                        <button class="btn danger"
+                                type="submit">
+
+                            Delete permanently
+
+                        </button>
+
+                    </form>
+
+                </details>
+
+            {{ end }}
+
+        </section>
+
+
+        <!-- ================================
+             Message content
+             ================================ -->
+
+        <section class="panel message-body">
+
+            <h2 class="panel-title">
+
+                Message content
+
+                <span class="pixel-pair"
+                      aria-hidden="true"></span>
+
+            </h2>
+
+
+            <!-- HTML / plain-text selector -->
+
+            {{ if and .Email.HTML .Email.Text }}
+
+                <div class="message-view-selector">
+
+                    <button class="btn compact view-active"
+                            type="button"
+                            id="show-html"
+                            aria-pressed="true">
+
+                        HTML
+
+                    </button>
+
+                    <button class="btn compact"
+                            type="button"
+                            id="show-text"
+                            aria-pressed="false">
+
+                        Plain text
+
+                    </button>
+
+                </div>
+
+            {{ end }}
+
+
+            <!-- Remote image controls -->
+
+            {{ if .Email.HTML }}
+
+                <div id="remote-image-controls"
+                     class="remote-image-controls">
+
+                    <span class="status-pixel"
+                          aria-hidden="true"></span>
+
+                    <p>
+
+                        Remote images may disclose information
+                        to the sender.
+
+                    </p>
+
+                    <button class="btn compact"
+                            type="button"
+                            id="toggle-remote-images"
+                            aria-pressed="false">
+
+                        Load remote images
+
+                    </button>
+
+                </div>
+
+
+                <!-- Isolated HTML email -->
+
+                <iframe id="message-html"
+                        title="HTML email content"
+                        sandbox="allow-popups allow-popups-to-escape-sandbox"
+                        referrerpolicy="no-referrer"
+                        width="100%"
+                        height="600"
+                        src="/message/html?mailbox={{ .Mailbox }}&amp;uid={{ .Message.UID }}&amp;uidvalidity={{ .UIDValidity }}">
+
+                </iframe>
+
+            {{ end }}
+
+
+            <!-- Plain-text email -->
+
+            {{ if .Email.Text }}
+
+                <pre id="message-text"
+                     {{ if .Email.HTML }}hidden{{ end }}>{{ .Email.Text }}</pre>
+
+            {{ end }}
+
+
+            <!-- Empty message -->
+
+            {{ if not (or .Email.HTML .Email.Text) }}
+
+                <div class="empty-state">
+
+                    <span class="empty-pixel"
+                          aria-hidden="true">
+
+                        [ ]
+
+                    </span>
+
+                    <strong>
+                        No message body available.
+                    </strong>
+
+                    <span>
+                        Nothing in the buffer.
+                    </span>
+
+                </div>
+
+            {{ end }}
+
+        </section>
+
+
+        <!-- ================================
+             Attachments
+             ================================ -->
+
+        {{ if .Email.Attachments }}
+
+            <section class="message-attachments">
+
+                <header class="attachment-heading">
+
+                    <p class="eyebrow">
+                        MESSAGE / FILES
+                    </p>
+
+                    <h2>
+
+                        Attachments
+                        ({{ len .Email.Attachments }})
+
+                    </h2>
+
+                </header>
+
+                <ul class="attachments">
+
+                    {{ range $index, $attachment := .Email.Attachments }}
+
+                        <li class="attachment-card panel">
+
+
+                            <!-- File information -->
+
+                            <div class="attachment-header">
+
+                                <span class="attachment-pixel"
+                                      aria-hidden="true"></span>
+
+                                <div class="attachment-info">
+
+                                    <strong class="attachment-name">
+
+                                        {{ if $attachment.Filename }}
+
+                                            {{ $attachment.Filename }}
+
+                                        {{ else }}
+
+                                            Unnamed attachment
+
+                                        {{ end }}
+
+                                    </strong>
+
+                                    <span class="attachment-meta">
+
+                                        {{ $attachment.ContentType }}
+
+                                        /
+
+                                        {{ len $attachment.Data }} bytes
+
+                                    </span>
+
+                                </div>
+
+                                <a class="btn compact"
+                                   href="/message/attachment?mailbox={{ $.Mailbox }}&amp;uid={{ $.Message.UID }}&amp;uidvalidity={{ $.UIDValidity }}&amp;index={{ $index }}">
+
+                                    ↓ Download
+
+                                </a>
+
+                            </div>
+
+
+                            <!-- Image preview -->
+
+                            {{ if $attachment.CanPreviewImage }}
+
+                                <details class="attachment-preview image-preview">
+
+                                    <summary>
+                                        Preview image
+                                    </summary>
+
+                                    <img data-src="/message/preview?mailbox={{ $.Mailbox }}&amp;uid={{ $.Message.UID }}&amp;uidvalidity={{ $.UIDValidity }}&amp;index={{ $index }}"
+                                         alt="{{ $attachment.Filename }}">
+
+                                    <p class="preview-error"
+                                       hidden>
+
+                                        Unable to display this image.
+
+                                    </p>
+
+                                </details>
+
+                            {{ end }}
+
+
+                            <!-- Audio preview -->
+
+                            {{ if $attachment.CanPreviewAudio }}
+
+                                <details class="attachment-preview audio-preview">
+
+                                    <summary>
+                                        Play audio
+                                    </summary>
+
+                                    <audio controls
+                                           preload="none"
+                                           src="/message/preview?mailbox={{ $.Mailbox }}&amp;uid={{ $.Message.UID }}&amp;uidvalidity={{ $.UIDValidity }}&amp;index={{ $index }}">
+
+                                        Your browser does not support
+                                        audio playback.
+
+                                    </audio>
+
+                                    <p class="preview-error"
+                                       hidden>
+
+                                        Unable to play this audio file.
+
+                                    </p>
+
+                                </details>
+
+                            {{ end }}
+
+
+                            <!-- Video preview -->
+
+                            {{ if $attachment.CanPreviewVideo }}
+
+                                <details class="attachment-preview video-preview">
+
+                                    <summary>
+                                        Play video
+                                    </summary>
+
+                                    <video controls
+                                           preload="none"
+                                           src="/message/preview?mailbox={{ $.Mailbox }}&amp;uid={{ $.Message.UID }}&amp;uidvalidity={{ $.UIDValidity }}&amp;index={{ $index }}">
+
+                                        Your browser does not support
+                                        video playback.
+
+                                    </video>
+
+                                    <p class="preview-error"
+                                       hidden>
+
+                                        Unable to play this video file.
+
+                                    </p>
+
+                                </details>
+
+                            {{ end }}
+
+
+                            <!-- Text preview -->
+
+                            {{ if $attachment.CanPreviewText }}
+
+                                <details class="attachment-preview text-preview">
+
+                                    <summary>
+                                        Preview text
+                                    </summary>
+
+                                    <button class="btn compact load-text-preview"
+                                            type="button"
+                                            data-src="/message/preview?mailbox={{ $.Mailbox }}&amp;uid={{ $.Message.UID }}&amp;uidvalidity={{ $.UIDValidity }}&amp;index={{ $index }}">
+
+                                        Load preview
+
+                                    </button>
+
+                                    <pre class="text-preview-content"
+                                         hidden></pre>
+
+                                    <p class="preview-error"
+                                       hidden>
+
+                                        Unable to display this text file.
+
+                                    </p>
+
+                                </details>
+
+                            {{ end }}
+
+
+                            <!-- PDF preview -->
+
+                            {{ if $attachment.CanPreviewPDF }}
+
+                                <div class="attachment-preview">
+
+                                    <a class="btn compact"
+                                       href="/message/preview?mailbox={{ $.Mailbox }}&amp;uid={{ $.Message.UID }}&amp;uidvalidity={{ $.UIDValidity }}&amp;index={{ $index }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+
+                                        Preview PDF ↗
+
+                                    </a>
+
+                                </div>
+
+                            {{ end }}
+
+                        </li>
+
+                    {{ end }}
+
+                </ul>
+
+            </section>
+
+        {{ end }}
+
+
+        {{ template "mail-footer" . }}
+
+    </main>
+
+
+    <!-- ================================
+         Message interactions
+         ================================ -->
+
+    <script>
+
+        (() => {
+
+            const htmlBody = document.getElementById(
+                "message-html"
+            );
+
+            const textBody = document.getElementById(
+                "message-text"
+            );
+
+            const htmlButton = document.getElementById(
+                "show-html"
+            );
+
+            const textButton = document.getElementById(
+                "show-text"
+            );
+
+            const controls = document.getElementById(
+                "remote-image-controls"
+            );
+
+            const remoteButton = document.getElementById(
+                "toggle-remote-images"
+            );
+
+
+            // HTML / plain-text switching
+
+            if (htmlBody && textBody && htmlButton && textButton) {
+
+                const showHTML = (enabled) => {
+
+                    htmlBody.hidden = !enabled;
+                    textBody.hidden = enabled;
+
+                    if (controls) {
+                        controls.hidden = !enabled;
+                    }
+
+                    htmlButton.classList.toggle(
+                        "view-active",
+                        enabled
+                    );
+
+                    textButton.classList.toggle(
+                        "view-active",
+                        !enabled
+                    );
+
+                    htmlButton.setAttribute(
+                        "aria-pressed",
+                        String(enabled)
+                    );
+
+                    textButton.setAttribute(
+                        "aria-pressed",
+                        String(!enabled)
+                    );
+
+                };
+
+                htmlButton.addEventListener("click", () => {
+                    showHTML(true);
+                });
+
+                textButton.addEventListener("click", () => {
+                    showHTML(false);
+                });
+
+            }
+
+
+            // Remote image controls
+
+            if (htmlBody && remoteButton) {
+
+                let allowRemote = false;
+
+                remoteButton.addEventListener("click", () => {
+
+                    allowRemote = !allowRemote;
+
+                    const url = new URL(htmlBody.src);
+
+                    if (allowRemote) {
+
+                        url.searchParams.set("remote", "1");
+
+                        remoteButton.textContent =
+                            "Block remote images";
+
+                    } else {
+
+                        url.searchParams.delete("remote");
+
+                        remoteButton.textContent =
+                            "Load remote images";
+
+                    }
+
+                    remoteButton.setAttribute(
+                        "aria-pressed",
+                        String(allowRemote)
+                    );
+
+                    remoteButton.classList.toggle(
+                        "view-active",
+                        allowRemote
+                    );
+
+                    htmlBody.src = url.toString();
+
+                });
+
+            }
+
+        })();
+
+    </script>
+
+
+    <!-- ================================
+         Attachment interactions
+         ================================ -->
+
+    {{ if .Email.Attachments }}
+
+        <script>
+
+            // Lazy image previews
+
+            document.querySelectorAll(".image-preview")
+                .forEach(preview => {
+
+                    const img = preview.querySelector("img");
+
+                    const errorMessage = preview.querySelector(
+                        ".preview-error"
+                    );
+
+                    img.addEventListener("error", () => {
+
+                        img.hidden = true;
+                        errorMessage.hidden = false;
+
+                    });
+
+                    preview.addEventListener("toggle", () => {
+
+                        // Retrieve only when first opened.
+
+                        if (preview.open &&
+                            !img.hasAttribute("src")) {
+
+                            img.src = img.dataset.src;
+
+                        }
+
+                    });
+
+                });
+
+
+            // Audio and video previews
+
+            document.querySelectorAll(
+                ".audio-preview, .video-preview"
+            ).forEach(preview => {
+
+                const media = preview.querySelector(
+                    "audio, video"
+                );
+
+                const errorMessage = preview.querySelector(
+                    ".preview-error"
+                );
+
+                media.addEventListener("error", () => {
+
+                    errorMessage.hidden = false;
+
+                });
+
+                preview.addEventListener("toggle", () => {
+
+                    if (!preview.open) {
+
+                        media.pause();
+
+                    }
+
+                });
+
+            });
+
+
+            // Lazy plain-text previews
+
+            document.querySelectorAll(".text-preview")
+                .forEach(preview => {
+
+                    const button = preview.querySelector(
+                        ".load-text-preview"
+                    );
+
+                    const content = preview.querySelector(
+                        ".text-preview-content"
+                    );
+
+                    const errorMessage = preview.querySelector(
+                        ".preview-error"
+                    );
+
+                    button.addEventListener("click", async () => {
+
+                        button.disabled = true;
+                        errorMessage.hidden = true;
+
+                        try {
+
+                            const response = await fetch(
+                                button.dataset.src,
+                                {
+                                    credentials: "same-origin",
+                                    redirect: "error",
+                                    cache: "no-store"
+                                }
+                            );
+
+                            if (!response.ok) {
+
+                                throw new Error(
+                                    `HTTP ${response.status}`
+                                );
+
+                            }
+
+                            const contentType =
+                                response.headers.get(
+                                    "Content-Type"
+                                ) || "";
+
+                            if (
+                                contentType.split(";")[0].trim()
+                                !== "text/plain"
+                            ) {
+
+                                throw new Error(
+                                    "Unexpected content type"
+                                );
+
+                            }
+
+                            // Never interpret attachment text as HTML.
+
+                            content.textContent =
+                                await response.text();
+
+                            content.hidden = false;
+                            button.hidden = true;
+
+                        } catch (error) {
+
+                            console.error(error);
+
+                            errorMessage.hidden = false;
+                            button.disabled = false;
+
+                        }
+
+                    });
+
+                });
+
+        </script>
+
+    {{ end }}
+
+</body>
+
+</html>
