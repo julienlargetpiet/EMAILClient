@@ -1,4 +1,8 @@
-# EMAILClient
+
+<p align="center">
+  <img src="logo/mascotte.png" alt="Logo" width="220">
+</p>
+
 
 A lightweight, self-hosted webmail client written in Go. EMAILClient connects to existing IMAP and SMTP servers and provides a minimal, responsive web interface without requiring a separate database.
 
