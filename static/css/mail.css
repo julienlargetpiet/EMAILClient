@@ -1012,7 +1012,7 @@ textarea {
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
     .mail-layout {
         display: block;
         padding: 2.6rem .8rem 1rem;
@@ -1622,7 +1622,7 @@ textarea {
    Mobile
    ========================================== */
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
 
     .message-page {
         width: calc(100% - 1.6rem);
@@ -2289,7 +2289,7 @@ textarea {
    Mobile
    ========================================== */
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
 
     .compose-page {
         width: calc(100% - 1.6rem);
@@ -2312,12 +2312,16 @@ textarea {
         font-size: 0.7rem;
     }
 
-    .compose-field input[type="text"],
+    .compose-field input[type="text"] {
+        padding: 0.65rem;
+        font-size: 16px;
+    }
+    
     .compose-sender {
         padding: 0.65rem;
-
         font-size: 0.82rem;
     }
+
 
     .compose-editor {
         box-shadow: var(--shadow);
@@ -2333,6 +2337,7 @@ textarea {
 
     .editor-format select {
         min-width: 110px;
+        font-size: 16px;
     }
 
     .editor-mode {
@@ -2344,7 +2349,7 @@ textarea {
 
         padding: 1rem;
 
-        font-size: 0.8rem;
+        font-size: 16px;
     }
 
     .compose-attachments-content {
@@ -2902,7 +2907,7 @@ textarea {
    Mobile
    ========================================== */
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
 
     .mailbox-page {
         width: calc(100% - 1.6rem);
@@ -3312,7 +3317,7 @@ textarea {
    Mobile
    ========================================== */
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
 
     .login-wrapper {
         padding: 3rem 1rem 2rem;
@@ -3739,6 +3744,14 @@ input:disabled {
     box-shadow: none;
 }
 
+@media (max-width: 760px) {
 
+    input,
+    textarea,
+    select {
+        font-size: 16px;
+    }
+
+}
 
 
