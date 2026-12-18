@@ -70,6 +70,13 @@ sudo chmod 750 /var/www/EMAILClient
 sudo chmod 750 /var/www/EMAILClient/emailclient
 sudo chmod 640 /var/www/EMAILClient/.env
 sudo chmod -R g+rX /var/www/EMAILClient/templates /var/www/EMAILClient/static
+
+sudo install -d \
+    -o emailclient \
+    -g emailclient \
+    -m 700 \
+    /var/lib/emailclient
+
 ```
 
 The service runs without root privileges and needs only read access to the application files. The temporary directory remains writable for attachment processing.
