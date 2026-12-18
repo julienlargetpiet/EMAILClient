@@ -78,7 +78,18 @@ func main() {
     
     defer imapPool.Close()
 
-    scheduler := NewEmailScheduler()
+    scheduler := NewEmailScheduler(
+        "/var/lib/emailclient/scheduled.json",
+    )
+    
+    if err := scheduler.Load(); err != nil {
+    
+        log.Fatal(
+            "Scheduler initialization failed: ",
+            err,
+        )
+    }
+
 
     auth := NewAuth(
         webUser,

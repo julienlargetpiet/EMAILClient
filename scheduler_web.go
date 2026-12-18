@@ -107,7 +107,22 @@ func ScheduledHandler(
 
             id := r.PostForm.Get("id")
 
-            if !scheduler.Cancel(id) {
+            cancelled, err := scheduler.Cancel(id)
+            
+            if err != nil {
+            
+                log.Println("Scheduled email cancellation failed:", err)
+            
+                http.Error(
+                    w,
+                    "Unable to cancel scheduled email",
+                    http.StatusInternalServerError,
+                )
+            
+                return
+            }
+
+            if !cancelled {
 
                 http.Error(
                     w,
