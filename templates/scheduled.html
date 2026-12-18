@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>EMAILClient — Scheduled emails</title>
+
+    <link rel="icon" href="/static/assets/icon.png">
+
+    <link rel="stylesheet" href="/static/css/mail.css">
+
+</head>
+
+<body>
+
+    <main class="page-shell">
+
+        <a class="btn" href="/inbox">
+            ← Back to inbox
+        </a>
+
+        <div class="mail-heading">
+
+            <h1>Scheduled emails</h1>
+
+            <span>{{ len . }} pending</span>
+
+        </div>
+
+        <p class="notice">
+            Scheduled emails are stored in memory
+            and will be lost if EMAILClient restarts.
+        </p>
+
+        {{ if . }}
+
+            <section class="panel">
+
+                <div class="table-scroll">
+
+                    <table class="mail-table scheduled-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Recipients</th>
+                                <th>Subject</th>
+                                <th>Scheduled date</th>
+                                <th>Actions</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+                        
+                            {{ range . }}
+                        
+                                <tr>
+                        
+                                    <td class="scheduled-recipients">
+                        
+                                        {{ range .Recipients }}
+                        
+                                            <div>{{ . }}</div>
+                        
+                                        {{ end }}
+                        
+                                    </td>
+                        
+                                    <td class="scheduled-subject">
+                        
+                                        <a class="message-link"
+                                           href="/scheduled/message?id={{ .ID }}">
+                        
+                                            <span class="subject-text">
+                        
+                                                {{ if .Subject }}
+                                                    {{ .Subject }}
+                                                {{ else }}
+                                                    (No subject)
+                                                {{ end }}
+                        
+                                            </span>
+                        
+                                        </a>
+                        
+                                    </td>
+                        
+                                    <td class="scheduled-date">
+                        
+                                        {{ .SendAt.Format "2006-01-02 15:04 MST" }}
+                        
+                                    </td>
+                        
+                                    <td class="scheduled-actions">
+                        
+                                        <form method="POST"
+                                              action="/scheduled">
+                        
+                                            <input
+                                                type="hidden"
+                                                name="id"
+                                                value="{{ .ID }}">
+                        
+                                            <button
+                                                type="submit"
+                                                class="btn danger compact">
+                        
+                                                Cancel
+                        
+                                            </button>
+                        
+                                        </form>
+                        
+                                    </td>
+                        
+                                </tr>
+                        
+                            {{ end }}
+                        
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        {{ else }}
+
+            <div class="panel empty-state">
+
+                <p>No scheduled emails.</p>
+
+                <a class="btn" href="/compose">
+                    Compose email
+                </a>
+
+            </div>
+
+        {{ end }}
+
+    </main>
+
+</body>
+
+</html>

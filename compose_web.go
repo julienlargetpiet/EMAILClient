@@ -8,6 +8,7 @@ import (
     "net/http"
     "net/mail"
     "strings"
+    "strconv"
     "io"
     "mime"
     "mime/multipart"
@@ -38,6 +39,12 @@ type ComposePage struct {
 
     Status  string
     Error   string
+
+    ScheduledID         string
+    ScheduledAt         string
+    ScheduledRevision   uint64
+    ExistingAttachments []Attachment
+
 }
 
 func ParseComposeRecipients(value string) ([]string, error) {
@@ -116,6 +123,7 @@ func ComposeHandler(
     pool *IMAPPool,
     origin string,
     tmpl *template.Template,
+    scheduler *EmailScheduler,
 ) http.HandlerFunc {
 
     return func(
@@ -185,6 +193,75 @@ func ComposeHandler(
         switch r.Method {
 
         case http.MethodGet:
+
+            scheduledID := r.URL.Query().Get("scheduled_id")
+            
+            if scheduledID != "" {
+            
+                scheduled, exists := scheduler.Get(scheduledID)
+            
+                if !exists {
+            
+                    http.Error(
+                        w,
+                        "Email is no longer scheduled",
+                        http.StatusNotFound,
+                    )
+            
+                    return
+                }
+            
+                location, err := time.LoadLocation("Europe/Paris")
+            
+                if err != nil {
+            
+                    http.Error(
+                        w,
+                        "Unable to load scheduling timezone",
+                        http.StatusInternalServerError,
+                    )
+            
+                    return
+                }
+            
+                parsed, err := ParseEmail(
+                    scheduled.Composed.SentRaw,
+                )
+            
+                if err != nil {
+            
+                    log.Println("Scheduled email parsing failed:", err)
+            
+                    http.Error(
+                        w,
+                        "Unable to parse scheduled email",
+                        http.StatusInternalServerError,
+                    )
+            
+                    return
+                }
+            
+                view.ScheduledID = scheduled.ID
+                view.ScheduledRevision = scheduled.Revision
+            
+                view.ScheduledAt = scheduled.SendAt.
+                    In(location).
+                    Format("2006-01-02T15:04")
+            
+                view.To = scheduled.Content.To
+                view.CC = scheduled.Content.CC
+                view.BCC = scheduled.Content.BCC
+            
+                view.Subject = scheduled.Subject
+                view.Text = scheduled.Content.Text
+                view.Format = scheduled.Content.Format
+            
+                view.ExistingAttachments = parsed.Attachments
+            
+                render()
+            
+                return
+            }
 
             switch r.URL.Query().Get("status") {
 
@@ -366,7 +443,98 @@ func ComposeHandler(
         // Remove temporary files when the handler returns.
         defer r.MultipartForm.RemoveAll()
 
-        saveDraft := r.PostForm.Get("action") == "draft"
+        action := r.PostForm.Get("action")
+        
+        scheduledID := r.PostForm.Get("scheduled_id")
+        
+        saveDraft := action == "draft"
+        
+        var previous *ScheduledEmail
+        
+        switch action {
+        
+        case "send", "draft", "schedule":
+        
+            if scheduledID != "" {
+        
+                http.Error(
+                    w,
+                    "Unexpected scheduled email identifier",
+                    http.StatusBadRequest,
+                )
+        
+                return
+            }
+        
+        case "update-scheduled":
+        
+            if scheduledID == "" {
+        
+                http.Error(
+                    w,
+                    "Missing scheduled email identifier",
+                    http.StatusBadRequest,
+                )
+        
+                return
+            }
+        
+            var exists bool
+        
+            previous, exists = scheduler.Get(scheduledID)
+        
+            if !exists {
+        
+                http.Error(
+                    w,
+                    "Email is no longer scheduled",
+                    http.StatusConflict,
+                )
+        
+                return
+            }
+        
+            revision, err := strconv.ParseUint(
+                r.PostForm.Get("scheduled_revision"),
+                10,
+                64,
+            )
+        
+            if err != nil {
+        
+                http.Error(
+                    w,
+                    "Invalid scheduled email revision",
+                    http.StatusBadRequest,
+                )
+        
+                return
+            }
+        
+            if revision != previous.Revision {
+        
+                http.Error(
+                    w,
+                    "This email has already been modified. Please reopen it.",
+                    http.StatusConflict,
+                )
+        
+                return
+            }
+        
+            view.ScheduledID = previous.ID
+            view.ScheduledRevision = previous.Revision
+        
+        default:
+        
+            http.Error(
+                w,
+                "Invalid compose action",
+                http.StatusBadRequest,
+            )
+        
+            return
+        }
 
         view.To = r.PostForm.Get("to")
         view.CC = r.PostForm.Get("cc")
@@ -374,6 +542,34 @@ func ComposeHandler(
         view.Subject = r.PostForm.Get("subject")
         view.Text = r.PostForm.Get("text")
         view.Format = r.PostForm.Get("format")
+
+        view.ScheduledAt = r.PostForm.Get("send_at")
+        
+        if previous != nil {
+        
+            parsed, err := ParseEmail(
+                previous.Composed.SentRaw,
+            )
+        
+            if err != nil {
+        
+                log.Println(
+                    "Scheduled email parsing failed:",
+                    err,
+                )
+        
+                http.Error(
+                    w,
+                    "Unable to retrieve existing attachments",
+                    http.StatusInternalServerError,
+                )
+        
+                return
+            }
+        
+            view.ExistingAttachments = parsed.Attachments
+        }
+
 
         target, err := ParseReplyTarget(r.PostForm)
         
@@ -387,7 +583,18 @@ func ComposeHandler(
         
             return
         }
+
+        if previous != nil && target != nil {
         
+            http.Error(
+                w,
+                "Unexpected reply target",
+                http.StatusBadRequest,
+            )
+        
+            return
+        }
+
         view.Reply = target
 
         view.IncludeOriginalAttachments =
@@ -452,6 +659,62 @@ func ComposeHandler(
             return
         }
 
+        if previous != nil {
+        
+            var retained []Attachment
+        
+            selected := make(map[int]bool)
+        
+            for _, value := range r.PostForm["keep_attachments"] {
+        
+                index, err := strconv.Atoi(value)
+        
+                if err != nil ||
+                    index < 0 ||
+                    index >= len(view.ExistingAttachments) {
+        
+                    http.Error(
+                        w,
+                        "Invalid attachment index",
+                        http.StatusBadRequest,
+                    )
+        
+                    return
+                }
+        
+                if selected[index] {
+        
+                    http.Error(
+                        w,
+                        "Duplicate attachment index",
+                        http.StatusBadRequest,
+                    )
+        
+                    return
+                }
+        
+                selected[index] = true
+        
+                retained = append(
+                    retained,
+                    view.ExistingAttachments[index],
+                )
+            }
+        
+            attachments, err = MergeForwardAttachments(
+                retained,
+                attachments,
+            )
+        
+            if err != nil {
+        
+                view.Error = err.Error()
+                render()
+                return
+            }
+        }
+
+
         plainText, htmlBody, err := FormatEmailBody(
             view.Text,
             view.Format,
@@ -485,6 +748,13 @@ func ComposeHandler(
             Text:    plainText,
             HTML:    htmlBody,
             Attachments: attachments,
+        }
+
+        if previous != nil {
+        
+            email.InReplyTo = previous.Content.InReplyTo
+        
+            email.References = previous.Content.References
         }
 
         if view.Reply != nil {
@@ -599,6 +869,89 @@ func ComposeHandler(
             render()
             return
         }
+
+        if action == "schedule" ||
+            action == "update-scheduled" {
+        
+            location, err := time.LoadLocation("Europe/Paris")
+        
+            if err != nil {
+        
+                view.Error = "Unable to load scheduling timezone."
+                render()
+                return
+            }
+        
+            sendAt, err := time.ParseInLocation(
+                "2006-01-02T15:04",
+                view.ScheduledAt,
+                location,
+            )
+        
+            if err != nil {
+        
+                view.Error = "Invalid scheduled date."
+                render()
+                return
+            }
+        
+            if !sendAt.After(time.Now()) {
+        
+                view.Error = "Scheduled date must be in the future."
+                render()
+                return
+            }
+        
+            content := ScheduledContent{
+                To:         view.To,
+                CC:         view.CC,
+                BCC:        view.BCC,
+                Text:       view.Text,
+                Format:     view.Format,
+                InReplyTo:  email.InReplyTo,
+                References: email.References,
+            }
+        
+            switch action {
+        
+            case "schedule":
+        
+                _, err = scheduler.Schedule(
+                    composed,
+                    sendAt,
+                    view.Subject,
+                    view.Reply,
+                    content,
+                )
+        
+            case "update-scheduled":
+        
+                err = scheduler.Update(
+                    previous,
+                    composed,
+                    sendAt,
+                    view.Subject,
+                    content,
+                )
+            }
+        
+            if err != nil {
+        
+                view.Error = err.Error()
+                render()
+                return
+            }
+        
+            http.Redirect(
+                w,
+                r,
+                "/scheduled",
+                http.StatusSeeOther,
+            )
+        
+            return
+        }
+
 
         if saveDraft {
 

@@ -55,7 +55,11 @@
 
                 <h1>
 
-                    {{ if .Reply }}
+                    {{ if .ScheduledID }}
+                    
+                        <h1>Edit scheduled email</h1>
+
+                    {{ else if .Reply }}
 
                         {{ if eq .Reply.Mode "reply-all" }}
 
@@ -138,6 +142,20 @@
               method="POST"
               action="/compose"
               enctype="multipart/form-data">
+
+            {{ if .ScheduledID }}
+            
+                <input
+                    type="hidden"
+                    name="scheduled_id"
+                    value="{{ .ScheduledID }}">
+            
+                <input
+                    type="hidden"
+                    name="scheduled_revision"
+                    value="{{ .ScheduledRevision }}">
+            
+            {{ end }}
 
 
             <!-- Original message identifiers -->
@@ -451,6 +469,56 @@
 
                     <!-- File selector -->
 
+                    {{ if .ExistingAttachments }}
+                    
+                        <div class="existing-attachments">
+                    
+                            <h3>Existing attachments</h3>
+                    
+                            <p class="muted">
+                                Uncheck an attachment to remove it.
+                            </p>
+                    
+                            {{ range $index, $attachment := .ExistingAttachments }}
+                    
+                                <div class="form-group">
+                    
+                                    <label class="check-label">
+                    
+                                        <input
+                                            type="checkbox"
+                                            name="keep_attachments"
+                                            value="{{ $index }}"
+                                            checked>
+                    
+                                        <span>
+                    
+                                            {{ if $attachment.Filename }}
+                    
+                                                {{ $attachment.Filename }}
+                    
+                                            {{ else }}
+                    
+                                                Unnamed attachment
+                    
+                                            {{ end }}
+                    
+                                        </span>
+                    
+                                        <span class="muted">
+                                            {{ len $attachment.Data }} bytes
+                                        </span>
+                    
+                                    </label>
+                    
+                                </div>
+                    
+                            {{ end }}
+                    
+                        </div>
+                    
+                    {{ end }}
+
                     <div class="attachment-picker">
 
                         <span class="attachment-pixel"
@@ -489,38 +557,84 @@
                  ================================ -->
 
             <div class="compose-actions">
-
-                <div class="compose-action-buttons">
-
-                    <button class="btn primary send-button"
+            
+                {{ if not .ScheduledID }}
+            
+                    <div class="compose-action-buttons">
+            
+                        <button class="btn primary send-button"
+                                type="submit"
+                                name="action"
+                                value="send">
+            
+                            Send email
+            
+                            <span aria-hidden="true">→</span>
+            
+                        </button>
+            
+                        <button class="btn draft-button"
+                                type="submit"
+                                name="action"
+                                value="draft"
+                                formnovalidate>
+            
+                            Save draft
+            
+                        </button>
+            
+                    </div>
+            
+                {{ end }}
+            
+                <div class="schedule-controls">
+            
+                    <label for="send-at">
+                        Schedule date — Europe/Paris
+                    </label>
+            
+                    <input
+                        type="datetime-local"
+                        id="send-at"
+                        name="send_at"
+                        value="{{ .ScheduledAt }}"
+                        {{ if .ScheduledID }}required{{ end }}>
+            
+                    {{ if .ScheduledID }}
+            
+                        <button
                             type="submit"
+                            class="btn primary"
                             name="action"
-                            value="send">
-
-                        Send email
-
-                        <span aria-hidden="true">→</span>
-
-                    </button>
-
-                    <button class="btn draft-button"
+                            value="update-scheduled">
+            
+                            Update scheduled email
+            
+                        </button>
+            
+                        <a class="btn"
+                           href="/scheduled/message?id={{ .ScheduledID }}">
+            
+                            Discard changes
+            
+                        </a>
+            
+                    {{ else }}
+            
+                        <button
                             type="submit"
+                            class="btn"
                             name="action"
-                            value="draft"
-                            formnovalidate>
-
-                        Save draft
-
-                    </button>
-
+                            value="schedule">
+            
+                            Schedule email
+            
+                        </button>
+            
+                    {{ end }}
+            
                 </div>
-
-                <span class="compose-action-note">
-
-                    WRITE. SEND. REPEAT.
-
-                </span>
-
+            
             </div>
 
         </form>

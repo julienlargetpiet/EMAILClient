@@ -78,6 +78,8 @@ func main() {
     
     defer imapPool.Close()
 
+    scheduler := NewEmailScheduler()
+
     auth := NewAuth(
         webUser,
         webPassword,
@@ -210,6 +212,7 @@ func main() {
         ),
     )
 
+
     mux.HandleFunc(
         "/compose",
         auth.RequireAuth(
@@ -218,9 +221,11 @@ func main() {
                 imapPool,
                 webOrigin,
                 tmpl,
+                scheduler,
             ),
         ),
     )
+
 
     mux.HandleFunc(
         "/mailboxes",
@@ -239,6 +244,27 @@ func main() {
             "/static/",
             http.FileServer(
                 http.Dir("static"),
+            ),
+        ),
+    )
+
+    mux.HandleFunc(
+        "/scheduled",
+        auth.RequireAuth(
+            ScheduledHandler(
+                scheduler,
+                webOrigin,
+                tmpl,
+            ),
+        ),
+    )
+
+    mux.HandleFunc(
+        "/scheduled/message",
+        auth.RequireAuth(
+            ScheduledMessageHandler(
+                scheduler,
+                tmpl,
             ),
         ),
     )
@@ -266,7 +292,47 @@ func main() {
     )
     
     defer stop()
+   
+    // ==========================================
+    // Start the email scheduler
+    // ==========================================
     
+    schedulerDone := make(chan struct{})
+    
+    go func() {
+    
+        defer close(schedulerDone)
+    
+        log.Println("Email scheduler started")
+    
+        scheduler.Run(
+            ctx,
+            func(
+                ctx context.Context,
+                email *ScheduledEmail,
+            ) error {
+    
+                return SendScheduledEmail(
+                    ctx,
+                    smtpConfig,
+                    imapPool,
+                    email,
+                )
+            },
+        )
+    
+        log.Println("Email scheduler stopped")
+    
+    }()
+    
+    defer func() {
+    
+        stop()
+    
+        <-schedulerDone
+    
+    }()
+
     
     // Start the HTTP server.
     

@@ -3754,4 +3754,188 @@ input:disabled {
 
 }
 
+/* ==========================================
+   Scheduled submission
+   ========================================== */
+
+.schedule-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.schedule-controls label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.schedule-controls input[type="datetime-local"] {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+
+    .schedule-controls {
+        width: 100%;
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .schedule-controls input[type="datetime-local"] {
+        width: 100%;
+        font-size: 16px;
+    }
+
+}
+
+/* ==========================================
+   Scheduled mailbox
+   ========================================== */
+
+.scheduled-mailbox {
+    border-top: 1px dashed var(--border-soft);
+    padding-top: 0.4rem;
+    margin-top: 0.4rem;
+}
+
+.clock-pixel {
+    position: relative;
+
+    width: 14px;
+    height: 14px;
+
+    flex-shrink: 0;
+
+    border: 2px solid currentColor;
+}
+
+.clock-pixel::before {
+    content: "";
+
+    position: absolute;
+
+    top: 1px;
+    left: 4px;
+
+    width: 2px;
+    height: 5px;
+
+    background: currentColor;
+}
+
+.clock-pixel::after {
+    content: "";
+
+    position: absolute;
+
+    top: 5px;
+    left: 4px;
+
+    width: 4px;
+    height: 2px;
+
+    background: currentColor;
+}
+
+.btn.danger-solid {
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+.btn.danger-solid:not(:disabled):hover {
+    background: var(--accent-hover);
+}
+
+/* ==========================================
+   Scheduled emails — mobile layout
+   ========================================== */
+
+@media (max-width: 640px) {
+
+    .mail-table.scheduled-table {
+        display: block;
+
+        width: 100%;
+        min-width: 0;
+    }
+
+    .scheduled-table thead {
+        display: none;
+    }
+
+    .scheduled-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .mail-table.scheduled-table tbody tr {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 0.65rem;
+
+        padding: 1rem;
+
+        border-bottom: 2px solid var(--brutal-ink);
+    }
+
+    .mail-table.scheduled-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .mail-table.scheduled-table tbody tr td {
+        display: block;
+
+        width: 100%;
+        min-width: 0;
+
+        padding: 0;
+
+        border: none;
+
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .scheduled-table .scheduled-recipients {
+        order: 1;
+
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    .scheduled-table .scheduled-subject {
+        order: 2;
+
+        font-size: 1rem;
+        font-weight: 800;
+    }
+
+    .scheduled-table .scheduled-date {
+        order: 3;
+
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+
+        color: var(--text-muted);
+    }
+
+    .scheduled-table .scheduled-actions {
+        order: 4;
+
+        margin-top: 0.35rem;
+    }
+
+    .scheduled-table .scheduled-actions form {
+        margin: 0;
+    }
+
+}
+
+
+
 

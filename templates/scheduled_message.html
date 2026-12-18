@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    {{ template "mail-head" . }}
+
+    <title>EMAILClient — Scheduled message</title>
+
+</head>
+
+<body>
+
+    {{ template "mail-topbar" . }}
+
+    <main class="page-shell">
+
+        <a class="btn" href="/scheduled">
+            ← Back to scheduled emails
+        </a>
+
+        <div class="mail-heading">
+
+            <h1>
+
+                {{ if .Subject }}
+                    {{ .Subject }}
+                {{ else }}
+                    (No subject)
+                {{ end }}
+
+            </h1>
+
+        </div>
+
+        <div class="notice">
+
+            <strong>Scheduled for:</strong>
+
+            {{ .SendAt.Format "2006-01-02 15:04 MST" }}
+
+        </div>
+
+        <!-- Message metadata -->
+
+        <section class="form-section">
+        
+            <div class="form-group">
+        
+                <strong>From:</strong>
+                <span>{{ .From }}</span>
+        
+            </div>
+        
+            <div class="form-group">
+        
+                <strong>To:</strong>
+                <span>{{ .To }}</span>
+        
+            </div>
+        
+            {{ if .CC }}
+        
+                <div class="form-group">
+        
+                    <strong>CC:</strong>
+                    <span>{{ .CC }}</span>
+        
+                </div>
+        
+            {{ end }}
+        
+            {{ if .BCC }}
+        
+                <div class="form-group">
+        
+                    <strong>BCC:</strong>
+                    <span>{{ .BCC }}</span>
+        
+                </div>
+        
+            {{ end }}
+        
+        </section>
+
+        <!-- Message body -->
+
+        <section class="panel message-body">
+
+            <h2 class="panel-title">
+                Message
+            </h2>
+
+            {{ if .Email.Text }}
+
+                <pre>{{ .Email.Text }}</pre>
+
+            {{ else }}
+
+                <p class="empty-state">
+                    No plain-text body available.
+                </p>
+
+            {{ end }}
+
+        </section>
+
+        <!-- Attachments -->
+
+        {{ if .Email.Attachments }}
+
+            <section class="form-section">
+
+                <h2>
+                    Attachments ({{ len .Email.Attachments }})
+                </h2>
+
+                <ul class="attachments">
+
+                    {{ range .Email.Attachments }}
+
+                        <li>
+
+                            <strong>{{ .Filename }}</strong>
+
+                            — {{ .ContentType }}
+
+                            — {{ len .Data }} bytes
+
+                        </li>
+
+                    {{ end }}
+
+                </ul>
+
+            </section>
+
+        {{ end }}
+
+        <div class="toolbar">
+        
+            <a class="btn"
+               href="/compose?scheduled_id={{ .ID }}">
+        
+                Edit scheduled email
+        
+            </a>
+        
+            <form method="POST" action="/scheduled">
+        
+                <input
+                    type="hidden"
+                    name="id"
+                    value="{{ .ID }}">
+        
+                <button
+                    type="submit"
+                    class="btn danger-solid">
+        
+                    Cancel scheduled email
+        
+                </button>
+        
+            </form>
+        
+        </div>
+
+        {{ template "mail-footer" . }}
+
+    </main>
+
+</body>
+
+</html>
+
+
