@@ -291,7 +291,7 @@ func main() {
         syscall.SIGTERM,
     )
     
-    defer stop()
+    //defer stop()
    
     // ==========================================
     // Start the email scheduler
