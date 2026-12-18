@@ -1,8 +1,26 @@
+/* EMAILClient
 
-/* ================================
-   01. Theme and design tokens
-   ================================ */
+   01. Theme and typography
+   02. Base elements and form controls
+   03. Buttons, links and interaction states
+   04. Panels, forms and page layout
+   05. Header and branding
+   06. Mailbox sidebar
+   07. Search and bulk actions
+   08. Tables, message links and pagination
+   09. Message reader
+   10. Attachments and previews
+   11. Compose and scheduling
+   12. Mailbox management
+   13. Login
+   14. Responsive layouts
+   15. Touch input and reduced motion
+*/
 
+/* 01. Theme and typography
+   -------------------------------------------------------------- */
+
+/* Light theme and shared values */
 :root {
     color-scheme: light;
     --accent: #b7473d;
@@ -26,8 +44,12 @@
     --shadow-small: 2px 2px 0 var(--brutal-shadow);
     --git-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28' shape-rendering='crispEdges'%3E%3Cpath d='M0 4H120M15 4L33 22H87L105 4' stroke='black' stroke-width='2' fill='none'/%3E%3Cpath d='M11 0H19V8H11ZM41 0H49V8H41ZM71 0H79V8H71ZM101 0H109V8H101ZM42 19H48V25H42ZM72 19H78V25H72Z' fill='black'/%3E%3C/svg%3E");
     --git-nodes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28' shape-rendering='crispEdges'%3E%3Cpath d='M11 0H19V8H11ZM41 0H49V8H41ZM71 0H79V8H71ZM101 0H109V8H101ZM42 19H48V25H42ZM72 19H78V25H72Z' fill='black'/%3E%3C/svg%3E");
+    --border: 2px solid var(--brutal-ink);
+    --divider: 1px solid var(--border-soft);
+    --inset-accent: inset 4px 0 0 var(--accent);
 }
 
+/* Dark theme overrides */
 :root[data-theme="dark"] {
     color-scheme: dark;
     --accent: #d66b5f;
@@ -46,9 +68,8 @@
     --accent-text: #191817;
 }
 
-/* ================================
-   02. Base, typography and native controls
-   ================================ */
+/* 02. Base elements and form controls
+   -------------------------------------------------------------- */
 
 *,
 *::before,
@@ -104,12 +125,6 @@ summary {
     cursor: pointer;
 }
 
-button:disabled {
-    cursor: not-allowed;
-    opacity: .43;
-    box-shadow: none;
-}
-
 :focus-visible {
     outline: 3px dashed var(--accent);
     outline-offset: 3px;
@@ -119,9 +134,9 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
 select,
 textarea {
     min-width: 0;
-    border: 2px solid var(--brutal-ink);
+    border: var(--border);
     background: var(--bg-main);
-    padding: .55rem .65rem;
+    padding: 0.55rem 0.65rem;
 }
 
 input[type="checkbox"],
@@ -134,26 +149,29 @@ input[type="radio"] {
     cursor: pointer;
 }
 
+button:disabled,
+select:disabled,
 input:disabled {
     cursor: not-allowed;
+    opacity: 0.43;
+    box-shadow: none;
 }
 
 textarea {
     resize: vertical;
 }
 
-/* ================================
-   03. Buttons and shared utilities
-   ================================ */
+/* 03. Buttons, links and interaction states
+   -------------------------------------------------------------- */
 
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: .45rem;
-    padding: .5rem .85rem;
+    gap: 0.45rem;
+    padding: 0.5rem 0.85rem;
     min-height: 36px;
-    border: 2px solid var(--brutal-ink);
+    border: var(--border);
     background: var(--bg-main);
     color: var(--text-strong);
     font-weight: 750;
@@ -168,12 +186,15 @@ textarea {
     border-color: var(--accent);
 }
 
-.btn.primary {
+.btn.primary,
+.btn.danger-solid,
+.btn.danger:not(:disabled):hover {
     background: var(--accent);
     color: var(--accent-text);
 }
 
-.btn.primary:not(:disabled):hover {
+.btn.primary:not(:disabled):hover,
+.btn.danger-solid:not(:disabled):hover {
     background: var(--accent-hover);
 }
 
@@ -181,27 +202,15 @@ textarea {
     color: var(--accent);
 }
 
-.btn.danger:not(:disabled):hover {
-    background: var(--accent);
-    color: var(--accent-text);
-}
-
 .btn.compact {
-    font-size: .79rem;
-    padding: .38rem .55rem;
+    font-size: 0.79rem;
+    padding: 0.38rem 0.55rem;
     min-height: 32px;
 }
 
 .btn:not(:disabled):active {
-    transform: translate(2px,2px);
+    transform: translate(2px, 2px);
     box-shadow: none;
-}
-
-.panel {
-    background: var(--bg-main);
-    border: 2px solid var(--brutal-ink);
-    box-shadow: var(--shadow);
-    min-width: 0;
 }
 
 .muted {
@@ -233,15 +242,238 @@ textarea {
     top: 1rem;
 }
 
-/* Shared header — pixel envelope and Git trace from the blog's retro skin. */
+/* Button and icon feedback */
+.compose-button:hover,
+.login-button:hover {
+    transform: rotate(-1.5deg);
+}
 
-/* ================================
-   04. Header and pixel branding
-   ================================ */
+.message-reply-toolbar .btn:hover,
+.send-button:hover,
+.mailbox-create-button:hover,
+.mailbox-rename-button:hover {
+    transform: rotate(-2deg);
+}
+
+.message-reply-toolbar .btn:nth-child(even):hover,
+.draft-button:hover,
+.mailbox-delete-details > summary:hover {
+    transform: rotate(2deg);
+}
+
+.compose-action-buttons .btn:active,
+.mailbox-create-button:active,
+.login-button:active {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+}
+
+.compose-pixel:hover,
+.login-lock:hover {
+    transform: rotate(-12deg);
+}
+
+/* 04. Panels, forms and page layout
+   -------------------------------------------------------------- */
+
+.panel {
+    background: var(--bg-main);
+    border: var(--border);
+    box-shadow: var(--shadow);
+    min-width: 0;
+}
+
+.message-list,
+.message-body,
+.compose-editor,
+.mailbox-table-panel {
+    border-width: 3px;
+    box-shadow: 6px 6px 0 var(--brutal-shadow);
+}
+
+.editor-statusbar,
+.login-statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: var(--header-bg);
+    color: var(--header-text);
+    border-top: 3px solid var(--accent);
+    font-family: var(--font-mono);
+}
+
+.page-shell {
+    width: min(100% - 3rem, 1100px);
+    margin: 3.2rem auto 2rem;
+}
+
+.form-section {
+    padding: 1.1rem;
+    margin-bottom: 1rem;
+    border: var(--border);
+    background: var(--bg-soft);
+    box-shadow: var(--shadow);
+}
+
+.form-group {
+    display: grid;
+    gap: 0.4rem;
+    margin-bottom: 0.8rem;
+}
+
+.form-group label {
+    font-weight: 700;
+}
+
+.form-group input:not([type="checkbox"]),
+.form-group select,
+.form-group textarea {
+    width: 100%;
+}
+
+.toolbar {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.notice {
+    border: var(--border);
+    border-left: 6px solid var(--accent);
+    background: var(--bg-soft);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    overflow-wrap: anywhere;
+}
+
+/* Wrapping toolbars */
+.topbar-actions,
+.search-line,
+.bulk-actions,
+.action-group,
+.remote-image-controls,
+.compose-action-buttons,
+.mailbox-create-input,
+.schedule-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.panel-title {
+    font: 800 0.78rem/1.2 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 0.8rem;
+    color: var(--header-text);
+    background: var(--header-bg);
+    border-bottom: 3px solid var(--accent);
+}
+
+.pixel-pair {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    box-shadow: -11px 0 0 var(--header-text);
+    margin-left: 14px;
+}
+
+.check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+}
+
+.status-pixel {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+}
+
+.mail-content {
+    min-width: 0;
+}
+
+/* Page heading */
+.mail-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.eyebrow {
+    color: var(--text-muted);
+    font: 700 0.7rem/1.3 var(--font-mono);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+}
+
+.mail-heading h1 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 900;
+    letter-spacing: -0.055em;
+    overflow-wrap: anywhere;
+}
+
+.mail-heading h1::before {
+    content: "";
+    display: inline-block;
+    width: 0.43em;
+    height: 0.43em;
+    background: var(--accent);
+    margin-right: 0.25em;
+    vertical-align: 0.13em;
+    box-shadow: 3px 3px 0 var(--brutal-shadow);
+}
+
+.mail-count {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+}
+
+.mail-count strong {
+    font-size: 1.5rem;
+    line-height: 1.15;
+    font-weight: 900;
+}
+
+.mail-count span {
+    color: var(--text-muted);
+    font-size: 0.67rem;
+    letter-spacing: 0.1em;
+}
+
+.mail-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 1.5rem 0 0.5rem;
+    color: var(--text-muted);
+    font: 0.66rem/1.5 var(--font-mono);
+    letter-spacing: 0.04em;
+}
+
+/* 05. Header and branding
+   -------------------------------------------------------------- */
 
 .topbar {
     background: var(--bg-main);
-    border-bottom: 2px solid var(--brutal-ink);
+    border-bottom: var(--border);
     position: relative;
 }
 
@@ -282,19 +514,19 @@ textarea {
 .mail-brand {
     display: inline-flex;
     align-items: center;
-    gap: .65rem;
+    gap: 0.65rem;
     font-size: 1.45rem;
     line-height: 1.05;
     font-weight: 900;
-    letter-spacing: -.055em;
+    letter-spacing: -0.055em;
 }
 
 .mail-brand small {
     display: block;
-    font: 600 .59rem/1.5 var(--font-mono);
+    font: 600 0.59rem/1.5 var(--font-mono);
     color: var(--text-muted);
-    letter-spacing: .10em;
-    margin-top: .25rem;
+    letter-spacing: 0.10em;
+    margin-top: 0.25rem;
 }
 
 .brand-accent {
@@ -311,10 +543,7 @@ textarea {
 }
 
 .topbar-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .65rem;
+    gap: 0.65rem;
 }
 
 .topbar-actions form {
@@ -322,7 +551,7 @@ textarea {
 }
 
 .topbar-actions .btn {
-    font-size: .82rem;
+    font-size: 0.82rem;
 }
 
 .topbar-link {
@@ -335,18 +564,15 @@ textarea {
     min-width: 4.1rem;
 }
 
-/* Desktop work area */
-
-/* ================================
-   05. Layout and mailbox navigation
-   ================================ */
+/* 06. Mailbox sidebar
+   -------------------------------------------------------------- */
 
 .mail-layout {
-    width: min(1600px,100%);
+    width: min(1600px, 100%);
     margin: 0 auto;
     padding: 3.2rem 2rem 2rem;
     display: grid;
-    grid-template-columns: 220px minmax(0,1fr);
+    grid-template-columns: 220px minmax(0, 1fr);
     align-items: start;
     gap: 2rem;
 }
@@ -362,7 +588,7 @@ textarea {
     width: 100%;
     justify-content: flex-start;
     font-size: 1.04rem;
-    padding: .85rem 1rem;
+    padding: 0.85rem 1rem;
     box-shadow: var(--shadow);
     margin-bottom: 1.4rem;
 }
@@ -371,50 +597,24 @@ textarea {
     font: 900 1.65rem/1 var(--font-mono);
 }
 
-.compose-button:hover {
-    transform: rotate(-1.5deg);
-}
-
-.panel-title {
-    font: 800 .78rem/1.2 var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: .08em;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: .85rem .8rem;
-    color: var(--header-text);
-    background: var(--header-bg);
-    border-bottom: 3px solid var(--accent);
-}
-
-.pixel-pair {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    background: var(--accent);
-    box-shadow: -11px 0 0 var(--header-text);
-    margin-left: 14px;
-}
-
 .mailboxes ul {
     margin: 0;
-    padding: .5rem;
+    padding: 0.5rem;
     list-style: none;
 }
 
 .mailboxes li + li {
-    margin-top: .18rem;
+    margin-top: 0.18rem;
 }
 
 .mailboxes li a {
     display: flex;
     align-items: center;
-    gap: .55rem;
+    gap: 0.55rem;
     min-width: 0;
-    padding: .55rem .5rem;
+    padding: 0.55rem 0.5rem;
     border: 2px solid transparent;
-    font-size: .91rem;
+    font-size: 0.91rem;
     font-weight: 650;
 }
 
@@ -440,7 +640,12 @@ textarea {
     height: 13px;
     flex: 0 0 auto;
     background: currentColor;
-    clip-path: polygon(0 0,44% 0,44% 23%,100% 23%,100% 100%,0 100%,0 0,12% 15%,12% 84%,88% 84%,88% 38%,32% 38%,32% 15%,12% 15%);
+    clip-path: polygon(
+        0 0, 44% 0, 44% 23%, 100% 23%,
+        100% 100%, 0 100%, 0 0, 12% 15%,
+        12% 84%, 88% 84%, 88% 38%, 32% 38%,
+        32% 15%, 12% 15%
+    );
 }
 
 [aria-current="page"] .folder-pixel {
@@ -449,9 +654,9 @@ textarea {
 
 .unread-count {
     min-width: 1.65rem;
-    padding: .02rem .28rem;
+    padding: 0.02rem 0.28rem;
     text-align: center;
-    font: 800 .75rem/1.45 var(--font-mono);
+    font: 800 0.75rem/1.45 var(--font-mono);
     border: 1px solid var(--brutal-ink);
     color: var(--accent-text);
     background: var(--accent);
@@ -459,9 +664,9 @@ textarea {
 
 .sidebar-manage {
     display: block;
-    padding: .75rem .8rem;
-    border-top: 1px solid var(--border-soft);
-    font-size: .77rem;
+    padding: 0.75rem 0.8rem;
+    border-top: var(--divider);
+    font-size: 0.77rem;
     color: var(--text-muted);
     font-weight: 700;
 }
@@ -474,96 +679,67 @@ textarea {
 .sidebar-note {
     display: flex;
     align-items: center;
-    gap: .75rem;
-    margin: 1.6rem .4rem;
+    gap: 0.75rem;
+    margin: 1.6rem 0.4rem;
     color: var(--text-muted);
-    font: .7rem/1.55 var(--font-mono);
+    font: 0.7rem/1.55 var(--font-mono);
 }
 
 .note-pixel {
     width: 18px;
     height: 18px;
     background: var(--accent);
-    clip-path: polygon(0 0,66% 0,66% 33%,100% 33%,100% 100%,33% 100%,33% 66%,0 66%);
+    clip-path: polygon(
+        0 0, 66% 0, 66% 33%, 100% 33%,
+        100% 100%, 33% 100%, 33% 66%, 0 66%
+    );
 }
 
-/* ================================
-   06. Mailbox heading
-   ================================ */
-
-.mail-content {
-    min-width: 0;
+/* Scheduled mailbox shortcut */
+.scheduled-mailbox {
+    border-top: 1px dashed var(--border-soft);
+    padding-top: 0.4rem;
+    margin-top: 0.4rem;
 }
 
-.mail-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
-}
-
-.eyebrow {
-    color: var(--text-muted);
-    font: 700 .7rem/1.3 var(--font-mono);
-    letter-spacing: .1em;
-    margin-bottom: .4rem;
-}
-
-.mail-heading h1 {
-    font-size: clamp(2rem,4vw,2.8rem);
-    font-weight: 900;
-    letter-spacing: -.055em;
-    overflow-wrap: anywhere;
-}
-
-.mail-heading h1::before {
-    content: "";
-    display: inline-block;
-    width: .43em;
-    height: .43em;
-    background: var(--accent);
-    margin-right: .25em;
-    vertical-align: .13em;
-    box-shadow: 3px 3px 0 var(--brutal-shadow);
-}
-
-.mail-count {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    font-family: var(--font-mono);
+.clock-pixel {
+    position: relative;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
+    border: 2px solid currentColor;
 }
 
-.mail-count strong {
-    font-size: 1.5rem;
-    line-height: 1.15;
-    font-weight: 900;
+.clock-pixel::before {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 4px;
+    width: 2px;
+    height: 5px;
+    background: currentColor;
 }
 
-.mail-count span {
-    color: var(--text-muted);
-    font-size: .67rem;
-    letter-spacing: .1em;
+.clock-pixel::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 4px;
+    width: 4px;
+    height: 2px;
+    background: currentColor;
 }
 
-/* Search, filters and bulk actions */
-
-/* ================================
-   07. Search and bulk actions
-   ================================ */
+/* 07. Search and bulk actions
+   -------------------------------------------------------------- */
 
 .search-panel {
-    padding: .75rem;
+    padding: 0.75rem;
     margin-bottom: 1.2rem;
 }
 
 .search-line {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .7rem;
+    gap: 0.7rem;
 }
 
 .search-line input {
@@ -571,7 +747,7 @@ textarea {
 }
 
 .search-line .text-link {
-    font-size: .8rem;
+    font-size: 0.8rem;
 }
 
 .search-pixel {
@@ -579,17 +755,23 @@ textarea {
     width: 19px;
     height: 19px;
     background: var(--accent);
-    clip-path: polygon(0 0,70% 0,70% 60%,100% 90%,90% 100%,60% 70%,0 70%,0 0,12% 12%,12% 58%,58% 58%,58% 12%,12% 12%);
+    clip-path: polygon(
+        0 0, 70% 0, 70% 60%, 100% 90%,
+        90% 100%, 60% 70%, 0 70%, 0 0,
+        12% 12%, 12% 58%, 58% 58%, 58% 12%,
+        12% 12%
+    );
 }
 
+/* Advanced filters */
 .advanced-search {
-    margin-top: .65rem;
-    border-top: 1px solid var(--border-soft);
-    padding-top: .55rem;
+    margin-top: 0.65rem;
+    border-top: var(--divider);
+    padding-top: 0.55rem;
 }
 
 .advanced-search summary {
-    font-size: .82rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--text-muted);
     width: fit-content;
@@ -601,15 +783,15 @@ textarea {
 
 .filter-grid {
     display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: .75rem 1rem;
-    padding: .9rem 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    padding: 0.9rem 0;
 }
 
 .filter-grid > label {
     display: grid;
-    gap: .2rem;
-    font-size: .8rem;
+    gap: 0.2rem;
+    font-size: 0.8rem;
     font-weight: 700;
 }
 
@@ -618,18 +800,12 @@ textarea {
     align-items: flex-start;
     justify-content: center;
     flex-direction: column;
-    gap: .5rem;
+    gap: 0.5rem;
 }
 
-.check-label {
-    display: inline-flex;
-    align-items: center;
-    gap: .45rem;
-    font-size: .8rem;
-}
-
+/* Bulk selection */
 .bulk-panel {
-    padding: .65rem .75rem .8rem;
+    padding: 0.65rem 0.75rem 0.8rem;
     margin-bottom: 1.2rem;
     background: var(--bg-soft);
 }
@@ -637,11 +813,11 @@ textarea {
 .bulk-title {
     display: flex;
     align-items: center;
-    gap: .5rem;
-    margin-bottom: .55rem;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
     color: var(--text-muted);
-    font: 750 .69rem/1.4 var(--font-mono);
-    letter-spacing: .065em;
+    font: 750 0.69rem/1.4 var(--font-mono);
+    letter-spacing: 0.065em;
 }
 
 .bulk-title output {
@@ -651,82 +827,72 @@ textarea {
     letter-spacing: 0;
 }
 
-.status-pixel {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 7px;
-    height: 7px;
-    background: var(--accent);
-}
-
 .bulk-actions,
 .action-group {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .45rem;
+    gap: 0.45rem;
 }
 
 .bulk-actions {
-    gap: .6rem 1rem;
+    gap: 0.6rem 1rem;
 }
 
 .move-group select {
-    font-size: .79rem;
+    font-size: 0.79rem;
     max-width: 12rem;
-    padding: .32rem .45rem;
+    padding: 0.32rem 0.45rem;
 }
 
-/* Compact mail buffer. Only the frame is chunky; the rows remain calm. */
-
-/* ================================
-   08. Message table
-   ================================ */
-
-.message-list {
-    border-width: 3px;
-    box-shadow: 6px 6px 0 var(--brutal-shadow);
-}
+/* 08. Tables, message links and pagination
+   -------------------------------------------------------------- */
 
 .list-title {
     background: var(--bg-soft);
-    padding: .6rem .8rem;
-    border-bottom: 2px solid var(--brutal-ink);
+    padding: 0.6rem 0.8rem;
+    border-bottom: var(--border);
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    font: 800 .7rem/1.2 var(--font-mono);
-    letter-spacing: .08em;
+    font: 800 0.7rem/1.2 var(--font-mono);
+    letter-spacing: 0.08em;
 }
 
 .list-title > span:first-child {
     display: flex;
     align-items: center;
-    gap: .5rem;
+    gap: 0.5rem;
 }
 
 .table-scroll {
     overflow-x: auto;
 }
 
-.mail-table {
+/* Shared table structure */
+.mail-table,
+.mailbox-table {
     width: 100%;
-    min-width: 630px;
     border-collapse: separate;
     border-spacing: 0;
     table-layout: fixed;
-    font-size: .88rem;
 }
 
-.mail-table th {
+.mail-table {
+    min-width: 630px;
+    font-size: 0.88rem;
+}
+
+.mail-table th,
+.mailbox-table thead th {
     background: var(--header-bg);
     color: var(--header-text);
     text-align: left;
-    font: 800 .72rem/1.4 var(--font-mono);
     text-transform: uppercase;
-    letter-spacing: .045em;
-    padding: .65rem .65rem;
     border-bottom: 3px solid var(--accent);
+}
+
+.mail-table th {
+    font: 800 0.72rem/1.4 var(--font-mono);
+    letter-spacing: 0.045em;
+    padding: 0.65rem;
 }
 
 .col-check {
@@ -746,8 +912,8 @@ textarea {
 }
 
 .mail-table td {
-    padding: .65rem;
-    border-bottom: 1px solid var(--border-soft);
+    padding: 0.65rem;
+    border-bottom: var(--divider);
     vertical-align: middle;
     overflow-wrap: anywhere;
 }
@@ -756,16 +922,14 @@ textarea {
     border-bottom: 0;
 }
 
-.mail-table tbody tr:nth-child(even) {
+.mail-table tbody tr:nth-child(even),
+.mailbox-table tbody tr:nth-child(even) {
     background: var(--bg-soft);
 }
 
-.mail-table tbody tr:hover {
+.mail-table tbody tr:hover,
+.mailbox-table tbody tr:hover {
     background: var(--bg-hover);
-}
-
-.mail-table tbody tr.is-selected {
-    background: color-mix(in srgb,var(--accent) 15%,var(--bg-main));
 }
 
 .mail-table .check-cell,
@@ -775,25 +939,26 @@ textarea {
 
 .uid-cell,
 .date-cell {
-    font: .73rem/1.4 var(--font-mono);
+    font: 0.73rem/1.4 var(--font-mono);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
 }
 
 .address-cell {
-    font-size: .82rem;
+    font-size: 0.82rem;
 }
 
 .date-cell {
     white-space: nowrap;
 }
 
+/* Message subjects and flags */
 .message-link {
     display: flex;
     align-items: baseline;
-    gap: .36rem;
+    gap: 0.36rem;
     min-width: 0;
-    padding: .15rem 0;
+    padding: 0.15rem 0;
 }
 
 .message-link:hover .subject-text {
@@ -830,9 +995,10 @@ textarea {
     box-shadow: inset 4px 0 var(--accent);
 }
 
-.empty-state {
+.empty-state,
+.mail-table td.empty-state {
     text-align: center;
-    padding: 3rem 1rem !important;
+    padding: 3rem 1rem;
 }
 
 .empty-state > span,
@@ -841,7 +1007,7 @@ textarea {
 }
 
 .empty-state > span {
-    font-size: .82rem;
+    font-size: 0.82rem;
     color: var(--text-muted);
 }
 
@@ -850,18 +1016,15 @@ textarea {
     font: 900 2.2rem/1.5 var(--font-mono);
 }
 
-/* ================================
-   09. Pagination and footer
-   ================================ */
-
+/* Pagination */
 .pagination {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: .55rem;
-    padding: .9rem;
-    border-top: 2px solid var(--brutal-ink);
+    gap: 0.55rem;
+    padding: 0.9rem;
+    border-top: var(--border);
     background: var(--bg-soft);
 }
 
@@ -869,8 +1032,8 @@ textarea {
 .pagination-current {
     min-width: 34px;
     min-height: 34px;
-    padding: .3rem .55rem;
-    font: 800 .85rem/1.2 var(--font-mono);
+    padding: 0.3rem 0.55rem;
+    font: 800 0.85rem/1.2 var(--font-mono);
 }
 
 .pagination-current {
@@ -878,13 +1041,13 @@ textarea {
     place-items: center;
     background: var(--accent);
     color: var(--accent-text);
-    border: 2px solid var(--brutal-ink);
+    border: var(--border);
     box-shadow: var(--shadow-small);
 }
 
 .pagination-ellipsis {
     color: var(--text-muted);
-    padding: 0 .1rem;
+    padding: 0 0.1rem;
 }
 
 .page-arrow:hover {
@@ -895,226 +1058,52 @@ textarea {
     transform: rotate(5deg);
 }
 
-.mail-footer {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: .5rem 1rem;
-    padding: 1.5rem 0 .5rem;
-    color: var(--text-muted);
-    font: .66rem/1.5 var(--font-mono);
-    letter-spacing: .04em;
+/* Stretch the subject link across the row. Keep controls above it. */
+.mail-table tbody tr:has(.message-link) {
+    position: relative;
+    cursor: pointer;
 }
 
-/* Shared primitives for the later compose, message, login and management pages. */
-
-/* ================================
-   10. Shared page and form components
-   ================================ */
-
-.page-shell {
-    width: min(100% - 3rem, 1100px);
-    margin: 3.2rem auto 2rem;
+.mail-table .message-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
 }
 
-.form-section {
-    padding: 1.1rem;
-    margin-bottom: 1rem;
-    border: 2px solid var(--brutal-ink);
-    background: var(--bg-soft);
-    box-shadow: var(--shadow);
+.mail-table .check-cell input,
+.mail-table td button {
+    position: relative;
+    z-index: 2;
 }
 
-.form-group {
-    display: grid;
-    gap: .4rem;
-    margin-bottom: .8rem;
+.mail-table tbody tr:has(.message-link):hover {
+    background: var(--bg-hover);
+    box-shadow: var(--inset-accent);
 }
 
-.form-group label {
-    font-weight: 700;
+.mail-table tbody tr:has(.message-link:focus-visible) {
+    outline: 2px dashed var(--accent);
+    outline-offset: -3px;
 }
 
-.form-group input:not([type="checkbox"]),
-.form-group select,
-.form-group textarea {
-    width: 100%;
+.mail-table tbody tr.is-selected,
+.mail-table tbody tr.is-selected:hover {
+    background: color-mix( in srgb, var(--accent) 15%, var(--bg-main) );
 }
 
-.toolbar {
-    display: flex;
-    gap: .65rem;
-    flex-wrap: wrap;
-    align-items: center;
-}
-
-.notice {
-    border: 2px solid var(--brutal-ink);
-    border-left: 6px solid var(--accent);
-    background: var(--bg-soft);
-    padding: .75rem 1rem;
-    margin-bottom: 1rem;
-    overflow-wrap: anywhere;
-}
-
-.message-body pre {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font-family: var(--font-mono);
-    padding: 1rem;
-    margin: 0;
-}
-
-.message-body iframe {
-    display: block;
-    max-width: 100%;
-    width: 100%;
-    border: 0;
-    background: white;
-}
-
-.login-wrapper {
-    min-height: 75vh;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-}
-
-.login-card {
-    width: min(100%,420px);
-    padding: 2rem;
-}
-
-/* ================================
-   11. Responsive layouts
-   ================================ */
-
-@media (max-width: 850px) {
-    .topbar-inner {
-        padding: .85rem 1rem;
-        flex-wrap: wrap;
-        gap: .7rem;
-    }
-
-    .mail-layout {
-        padding: 2.8rem 1rem 1rem;
-        grid-template-columns: 175px minmax(0,1fr);
-        gap: 1rem;
-    }
-
-    .mailboxes li a {
-        font-size: .82rem;
-        padding: .4rem .3rem;
-    }
-
-    .sidebar-note {
-        display: none;
-    }
-}
-
-@media (max-width: 760px) {
-    .mail-layout {
-        display: block;
-        padding: 2.6rem .8rem 1rem;
-    }
-
-    .mail-sidebar {
-        position: static;
-        margin-bottom: 1.4rem;
-    }
-
-    .compose-button {
-        width: fit-content;
-        margin-bottom: .7rem;
-        padding: .5rem .8rem;
-    }
-
-    .mailboxes ul {
-        display: flex;
-        flex-wrap: wrap;
-        gap: .2rem;
-        padding: .35rem;
-    }
-
-    .mailboxes li + li {
-        margin: 0;
-    }
-
-    .mailboxes li a {
-        padding: .4rem;
-    }
-
-    .sidebar-manage {
-        padding: .45rem .7rem;
-    }
-
-    .mail-heading h1 {
-        font-size: 2rem;
-    }
-
-    .mail-table {
-        min-width: 630px;
-    }
-
-    .filter-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .topbar-actions {
-        gap: .4rem;
-    }
-
-    .topbar-actions .btn {
-        padding: .35rem .5rem;
-    }
-
-    .message-list {
-        box-shadow: 3px 3px 0 var(--brutal-shadow);
-    }
-
-    .mail-footer {
-        padding-top: 1rem;
-    }
-}
-
-/* ================================
-   12. Reduced motion
-   ================================ */
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        transition: none !important;
-    }
-
-    .btn:hover,
-    .btn:active,
-    .mail-brand:hover .pixel-logo {
-        transform: none !important;
-    }
-}
-
-/* ==========================================
-   MESSAGE READING PAGE
-   ========================================== */
+/* 09. Message reader
+   -------------------------------------------------------------- */
 
 .message-page {
     max-width: 1100px;
 }
-
-
-/* ==========================================
-   Navigation
-   ========================================== */
 
 .message-navigation {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-
     gap: 1rem;
     margin-bottom: 1.8rem;
 }
@@ -1123,33 +1112,23 @@ textarea {
     font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--text-muted);
-
     overflow-wrap: anywhere;
 }
 
 .message-page .mail-heading h1 {
     font-size: clamp(1.7rem, 3.5vw, 2.5rem);
     line-height: 1.25;
-
-    overflow-wrap: anywhere;
 }
 
-
-/* ==========================================
-   Envelope and metadata
-   ========================================== */
-
-.message-metadata {
+/* Headers and reply actions */
+.message-metadata,
+.message-reply-toolbar {
     margin-bottom: 1.5rem;
 }
 
 .message-meta-grid {
     display: grid;
-
-    grid-template-columns:
-        80px
-        minmax(0, 1fr);
-
+    grid-template-columns: 80px minmax(0, 1fr);
     margin: 0;
 }
 
@@ -1157,21 +1136,17 @@ textarea {
 .message-meta-grid dd {
     margin: 0;
     padding: 0.75rem 1rem;
-
-    border-bottom: 1px solid var(--border-soft);
+    border-bottom: var(--divider);
 }
 
 .message-meta-grid dt {
     background: var(--bg-soft);
-
     font-family: var(--font-mono);
     font-size: 0.78rem;
     font-weight: 800;
-
     text-transform: uppercase;
     color: var(--text-muted);
-
-    border-right: 1px solid var(--border-soft);
+    border-right: var(--divider);
 }
 
 .message-meta-grid dd {
@@ -1184,74 +1159,41 @@ textarea {
     font-variant-numeric: tabular-nums;
 }
 
-
-/* ==========================================
-   Message status tags
-   ========================================== */
-
 .message-status {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-
     gap: 0.6rem;
     padding: 0.8rem 1rem;
 }
 
 .message-tag {
     display: inline-block;
-
     padding: 0.25rem 0.55rem;
-
     background: var(--bg-soft);
     color: var(--text-muted);
-
     border: 1px solid var(--brutal-ink);
-
     font-family: var(--font-mono);
     font-size: 0.68rem;
     font-weight: 800;
-
     letter-spacing: 0.045em;
 }
 
 .message-tag.accent-tag {
     background: var(--accent);
     color: var(--accent-text);
-
     box-shadow: var(--shadow-small);
-}
-
-
-/* ==========================================
-   Reply and forwarding toolbar
-   ========================================== */
-
-.message-reply-toolbar {
-    margin-bottom: 1.5rem;
 }
 
 .message-reply-toolbar .btn {
     padding: 0.6rem 1.2rem;
 }
 
-.message-reply-toolbar .btn:hover {
-    transform: rotate(-2deg);
-}
-
-.message-reply-toolbar .btn:nth-child(even):hover {
-    transform: rotate(2deg);
-}
-
 .message-reply-toolbar .btn:active {
     transform: translate(2px, 2px);
 }
 
-
-/* ==========================================
-   Message operations
-   ========================================== */
-
+/* Message operations */
 .message-operations {
     margin-bottom: 1.5rem;
     background: var(--bg-soft);
@@ -1270,20 +1212,13 @@ textarea {
     max-width: 12rem;
 }
 
-
-/* ==========================================
-   Permanent deletion
-   ========================================== */
-
 .message-delete-zone {
     padding: 0.9rem;
-
     border-top: 2px dashed var(--accent);
 }
 
 .message-delete-zone summary {
     color: var(--accent);
-
     font-size: 0.85rem;
     font-weight: 800;
 }
@@ -1292,85 +1227,62 @@ textarea {
     display: flex;
     align-items: flex-start;
     flex-direction: column;
-
     gap: 1rem;
     padding-top: 1rem;
 }
 
-
-/* ==========================================
-   Message content
-   ========================================== */
-
 .message-body {
     margin-bottom: 2rem;
+}
 
-    border-width: 3px;
+.message-body pre,
+.message-body #message-text,
+.text-preview-content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
+}
 
-    box-shadow: 6px 6px 0 var(--brutal-shadow);
+.message-body pre {
+    padding: 1rem;
+    margin: 0;
 }
 
 .message-body iframe {
     display: block;
-
     width: 100%;
     max-width: 100%;
-
     height: 65vh;
     min-height: 480px;
-
     border: none;
-
     background: white;
 }
 
-
-/* ==========================================
-   Plain-text reading
-   ========================================== */
-
 .message-body #message-text {
     min-height: 220px;
-
     margin: 0;
     padding: 1.5rem;
-
     background: var(--bg-main);
     color: var(--text-main);
-
-    font-family: var(--font-mono);
     font-size: 0.87rem;
     line-height: 1.8;
-
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
 }
 
-
-/* ==========================================
-   HTML / plain-text selector
-   ========================================== */
-
+/* HTML and plain text views */
 .message-view-selector {
     display: flex;
     align-items: center;
-
     gap: 0.65rem;
     padding: 0.8rem;
-
     background: var(--bg-soft);
-
-    border-bottom: 1px solid var(--border-soft);
+    border-bottom: var(--divider);
 }
 
 .btn.view-active {
     background: var(--accent);
     color: var(--accent-text);
-
     border-color: var(--brutal-ink);
-
-    box-shadow:
-        inset 2px 2px 0 var(--brutal-shadow);
+    box-shadow: inset 2px 2px 0 var(--brutal-shadow);
 }
 
 .btn.view-active:hover {
@@ -1378,37 +1290,21 @@ textarea {
     color: var(--accent-text);
 }
 
-
-/* ==========================================
-   Remote images
-   ========================================== */
-
 .remote-image-controls {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-
     gap: 0.75rem;
-
     padding: 0.85rem;
-
     background: var(--bg-soft);
-
-    border-bottom: 2px solid var(--brutal-ink);
+    border-bottom: var(--border);
 }
 
 .remote-image-controls p {
     flex: 1 1 220px;
-
     color: var(--text-muted);
-
     font-size: 0.78rem;
 }
 
-
-/* ==========================================
-   Attachments
-   ========================================== */
+/* 10. Attachments and previews
+   -------------------------------------------------------------- */
 
 .message-attachments {
     margin-top: 2.5rem;
@@ -1426,121 +1322,78 @@ textarea {
 
 .attachments {
     display: grid;
-
     gap: 1.2rem;
-
     margin: 0;
     padding: 0;
-
     list-style: none;
 }
 
 .attachment-card {
     position: relative;
-
     background: var(--bg-soft);
-
     border-width: 2px;
-
     box-shadow: var(--shadow);
 }
 
 .attachment-header {
     display: flex;
     align-items: center;
-
     gap: 1rem;
     padding: 1rem;
 }
 
-.attachment-info {
+.attachment-info,
+.attachment-picker-fields {
     flex: 1;
-
     min-width: 0;
 }
 
 .attachment-name {
     display: block;
-
     color: var(--text-strong);
-
     font-size: 0.95rem;
-
     overflow-wrap: anywhere;
 }
 
 .attachment-meta {
     display: block;
-
     margin-top: 0.35rem;
-
     color: var(--text-muted);
-
     font-family: var(--font-mono);
     font-size: 0.7rem;
-
     overflow-wrap: anywhere;
 }
 
-
-/* ==========================================
-   Pixel-art file icon
-   ========================================== */
-
 .attachment-pixel {
     display: inline-block;
-
     flex: 0 0 30px;
-
     width: 30px;
     height: 36px;
-
     background: var(--accent);
-
     clip-path: polygon(
-        0 0,
-        65% 0,
-        65% 10%,
-        78% 10%,
-        78% 20%,
-        90% 20%,
-        90% 30%,
-        100% 30%,
-        100% 100%,
-        0 100%,
-        0 0,
-        13% 11%,
-        13% 89%,
-        87% 89%,
-        87% 37%,
-        55% 37%,
-        55% 11%,
-        13% 11%
+        0 0, 65% 0, 65% 10%, 78% 10%,
+        78% 20%, 90% 20%, 90% 30%, 100% 30%,
+        100% 100%, 0 100%, 0 0, 13% 11%,
+        13% 89%, 87% 89%, 87% 37%, 55% 37%,
+        55% 11%, 13% 11%
     );
 }
 
-.attachment-card:hover .attachment-pixel {
+.attachment-card:hover .attachment-pixel,
+.attachment-picker:hover .attachment-pixel {
     transform: rotate(-6deg);
 }
 
-
-/* ==========================================
-   Attachment preview panels
-   ========================================== */
-
+/* Media previews */
 .attachment-preview {
     padding: 0.9rem 1rem;
-
     background: var(--bg-main);
-
-    border-top: 1px solid var(--border-soft);
+    border-top: var(--divider);
 }
 
 .attachment-preview summary {
     width: fit-content;
-
     color: var(--text-muted);
-
     font-size: 0.85rem;
     font-weight: 750;
 }
@@ -1557,14 +1410,10 @@ textarea {
 .attachment-preview img,
 .attachment-preview video {
     display: block;
-
     max-width: 100%;
     height: auto;
-
     margin: 1rem auto 0;
-
-    border: 2px solid var(--brutal-ink);
-
+    border: var(--border);
     box-shadow: var(--shadow-small);
 }
 
@@ -1574,71 +1423,1029 @@ textarea {
 
 .attachment-preview audio {
     display: block;
-
     width: 100%;
     margin-top: 1rem;
 }
 
-
-/* ==========================================
-   Text attachment preview
-   ========================================== */
-
 .text-preview-content {
     margin: 1rem 0 0;
     padding: 1rem;
-
     max-height: 500px;
     overflow: auto;
-
     background: var(--bg-soft);
-
     color: var(--text-main);
-
-    border: 2px solid var(--brutal-ink);
+    border: var(--border);
     border-left: 4px solid var(--accent);
-
-    font-family: var(--font-mono);
     font-size: 0.82rem;
     line-height: 1.6;
-
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
 }
 
 .preview-error {
     margin-top: 0.75rem;
     padding: 0.6rem;
-
     border-left: 4px solid var(--accent);
-
     color: var(--accent);
-
     font-size: 0.8rem;
 }
 
+/* 11. Compose and scheduling
+   -------------------------------------------------------------- */
 
-/* ==========================================
-   Mobile
-   ========================================== */
+.compose-page {
+    max-width: 1000px;
+}
+
+.compose-form {
+    min-width: 0;
+}
+
+.compose-pixel {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    margin-right: 0.6rem;
+    background: var(--accent);
+    clip-path: polygon(
+        75% 0, 87.5% 0, 87.5% 12.5%, 100% 12.5%,
+        100% 25%, 37.5% 87.5%, 0 100%, 12.5% 62.5%
+    );
+}
+
+/* Submission feedback */
+.compose-notice,
+.compose-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-small);
+}
+
+.compose-notice .status-pixel {
+    margin-top: 0.45rem;
+}
+
+.compose-error {
+    border-left-width: 6px;
+}
+
+.compose-error strong {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--accent);
+}
+
+.compose-error p {
+    font-size: 0.9rem;
+}
+
+.error-pixel {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-family: var(--font-mono);
+    font-weight: 900;
+    box-shadow: var(--shadow-small);
+}
+
+/* Envelope */
+.compose-envelope {
+    margin-bottom: 1.8rem;
+}
+
+.compose-envelope-fields {
+    padding: 0;
+}
+
+.compose-field {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    min-height: 52px;
+    border-bottom: var(--divider);
+}
+
+.compose-field-label {
+    display: flex;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    border-right: var(--divider);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.compose-field input[type="text"],
+.compose-editor textarea {
+    width: 100%;
+    background: var(--bg-main);
+    color: var(--text-main);
+    border: none;
+}
+
+.compose-field input[type="text"] {
+    padding: 0.8rem 1rem;
+    font-size: 0.9rem;
+}
+
+.compose-field input[type="text"]:focus,
+.compose-editor textarea:focus {
+    outline: none;
+    box-shadow: var(--inset-accent);
+}
+
+.compose-field input[type="text"]::placeholder,
+.login-form input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.65;
+}
+
+.compose-field input[type="text"]:focus {
+    background: var(--bg-soft);
+}
+
+.compose-field input[type="text"]:focus-visible {
+    outline: 2px dashed var(--accent);
+    outline-offset: -3px;
+}
+
+.compose-sender {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.8rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+}
+
+.subject-field {
+    border-bottom: var(--border);
+}
+
+.subject-field .compose-field-label {
+    color: var(--accent);
+}
+
+.subject-field input[type="text"] {
+    font-weight: 750;
+}
+
+.compose-envelope-note {
+    padding: 0.65rem 1rem;
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    font-size: 0.76rem;
+}
+
+/* Editor and format picker */
+.compose-editor {
+    margin-bottom: 1.8rem;
+}
+
+.editor-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    padding: 0.8rem 1rem;
+    background: var(--bg-soft);
+    border-bottom: var(--border);
+}
+
+.editor-format {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.editor-format label {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.editor-format select {
+    min-width: 130px;
+    padding: 0.4rem 0.65rem;
+    background: var(--bg-main);
+    border: var(--border);
+    box-shadow: var(--shadow-small);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.editor-format select:hover,
+.attachment-picker input[type="file"]:hover {
+    border-color: var(--accent);
+}
+
+.editor-mode {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+}
+
+.compose-editor textarea {
+    display: block;
+    min-height: 420px;
+    margin: 0;
+    padding: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    line-height: 1.8;
+    tab-size: 4;
+    resize: vertical;
+    caret-color: var(--accent);
+}
+
+.compose-editor textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 0.6;
+}
+
+.compose-editor textarea:focus-visible {
+    outline: 2px dashed var(--accent);
+    outline-offset: -4px;
+}
+
+.editor-statusbar {
+    padding: 0.55rem 1rem;
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+}
+
+.editor-statusbar span:first-child::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 0.6rem;
+    background: var(--accent);
+}
+
+/* File selection */
+.compose-attachments {
+    margin-bottom: 1.8rem;
+    background: var(--bg-soft);
+}
+
+.compose-attachments-content {
+    padding: 1rem;
+}
+
+.original-attachments {
+    padding: 0.8rem;
+    margin-bottom: 1rem;
+    background: var(--bg-main);
+    border: var(--divider);
+    border-left: 4px solid var(--accent);
+}
+
+.existing-attachments .check-label {
+    display: flex;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+}
+
+.existing-attachments .check-label span {
+    min-width: 0;
+}
+
+.attachment-picker {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 0.5rem;
+}
+
+.attachment-picker-fields label {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.attachment-picker input[type="file"] {
+    display: block;
+    width: 100%;
+    padding: 0.65rem;
+    background: var(--bg-main);
+    border: 2px dashed var(--brutal-ink);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.attachment-picker input[type="file"]::file-selector-button {
+    margin-right: 0.8rem;
+    padding: 0.4rem 0.65rem;
+    background: var(--bg-soft);
+    color: var(--text-main);
+    border: var(--border);
+    border-radius: 0;
+    box-shadow: var(--shadow-small);
+    font-family: var(--font-main);
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.attachment-picker input[type="file"]::file-selector-button:hover {
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+.attachment-picker .attachment-meta {
+    margin-top: 0.7rem;
+}
+
+/* Send and save */
+.compose-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 0.5rem 0 1rem;
+}
+
+.compose-action-buttons {
+    gap: 1rem;
+}
+
+.compose-form input,
+.compose-form textarea,
+.compose-form select,
+.schedule-controls {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.compose-action-buttons .btn {
+    min-height: 46px;
+    padding: 0.75rem 1.3rem;
+    box-shadow: var(--shadow);
+    font-weight: 850;
+}
+
+.send-button {
+    gap: 1rem;
+}
+
+.send-button span {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+    font-weight: 900;
+}
+
+.send-button:hover span {
+    transform: translateX(3px);
+}
+
+.compose-action-note {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+}
+
+/* Schedule controls */
+.schedule-controls {
+    gap: 0.75rem;
+}
+
+.schedule-controls label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.schedule-controls input[type="datetime-local"] {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+
+/* 12. Mailbox management
+   -------------------------------------------------------------- */
+
+.mailbox-page {
+    max-width: 1200px;
+}
+
+.mailbox-heading-pixel {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 34px;
+    margin-right: 0.6rem;
+    color: var(--accent);
+}
+
+.mailbox-heading-pixel:hover {
+    transform: rotate(-8deg);
+}
+
+/* Create mailbox */
+.mailbox-create {
+    margin-bottom: 2.5rem;
+    background: var(--bg-soft);
+}
+
+.mailbox-create-form {
+    padding: 1.2rem;
+}
+
+.mailbox-create-field > label {
+    display: block;
+    margin-bottom: 0.65rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.mailbox-create-input {
+    gap: 1rem;
+}
+
+.mailbox-create-input .folder-pixel {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 21px;
+    color: var(--accent);
+}
+
+.mailbox-create-input input {
+    flex: 1 1 180px;
+    min-width: 0;
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+}
+
+.mailbox-create-button {
+    padding: 0.65rem 1.2rem;
+    box-shadow: var(--shadow);
+}
+
+.mailbox-create-button span {
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+/* Directory */
+.mailbox-directory-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.mailbox-directory-heading h2 {
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: -0.035em;
+}
+
+.mailbox-table {
+    min-width: 760px;
+    font-size: 0.85rem;
+}
+
+.mailbox-table th:first-child {
+    width: 27%;
+}
+
+.mailbox-table th:nth-child(2) {
+    width: 40%;
+}
+
+.mailbox-table th:last-child {
+    width: 33%;
+}
+
+.mailbox-table thead th {
+    padding: 0.85rem 1rem;
+    border-right: var(--divider);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.mailbox-table thead th:first-child {
+    box-shadow: inset 5px 0 0 var(--accent);
+}
+
+.mailbox-table thead th:last-child {
+    border-right: none;
+}
+
+.mailbox-table thead th:last-child::after {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-left: 1.2rem;
+    background: var(--accent);
+    box-shadow: -10px 0 0 var(--header-text);
+}
+
+.mailbox-table tbody td {
+    padding: 1rem;
+    border-bottom: 2px solid var(--border-soft);
+    border-right: var(--divider);
+    vertical-align: middle;
+}
+
+.mailbox-table tbody td:last-child {
+    border-right: none;
+}
+
+.mailbox-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.mailbox-table tbody tr:hover td:first-child {
+    box-shadow: var(--inset-accent);
+}
+
+.mailbox-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.mailbox-identity > div {
+    min-width: 0;
+}
+
+.mailbox-identity .folder-pixel {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 18px;
+    color: var(--accent);
+}
+
+.managed-mailbox-name {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.mailbox-table tbody tr:hover .folder-pixel {
+    transform: rotate(-7deg);
+}
+
+/* Protected folders */
+.mailbox-protection-tag {
+    display: inline-block;
+    margin-top: 0.4rem;
+    padding: 0.15rem 0.4rem;
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    border: var(--divider);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.055em;
+}
+
+.mailbox-protection {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.mailbox-protected .folder-pixel {
+    color: var(--text-muted);
+}
+
+.lock-pixel {
+    display: inline-block;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 22px;
+    background: currentColor;
+    clip-path: polygon(
+        22% 0, 78% 0, 78% 14%, 90% 14%,
+        90% 43%, 100% 43%, 100% 100%, 0 100%,
+        0 43%, 10% 43%, 10% 14%, 22% 14%,
+        22% 0, 33% 14%, 33% 43%, 67% 43%,
+        67% 14%, 33% 14%
+    );
+}
+
+/* Rename and delete */
+.mailbox-rename-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin: 0;
+}
+
+.mailbox-rename-form input[type="text"] {
+    flex: 1 1 120px;
+    min-width: 0;
+    width: 100%;
+    padding: 0.45rem 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+}
+
+.mailbox-rename-button:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+}
+
+.mailbox-delete-details {
+    width: 100%;
+}
+
+.mailbox-delete-details > summary {
+    width: fit-content;
+    list-style: none;
+}
+
+.mailbox-delete-details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.mailbox-delete-details > summary::before {
+    content: "+";
+    font-family: var(--font-mono);
+    font-weight: 900;
+}
+
+.mailbox-delete-details[open] > summary::before {
+    content: "−";
+}
+
+.mailbox-delete-details[open] > summary {
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+.mailbox-delete-form {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin-top: 0.85rem;
+    padding: 0.8rem;
+    background: var(--bg-main);
+    border: var(--divider);
+    border-left: 4px solid var(--accent);
+}
+
+.mailbox-delete-form .check-label {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.mailbox-delete-form input[type="checkbox"] {
+    flex-shrink: 0;
+}
+
+.mailbox-delete-form .btn {
+    max-width: 100%;
+    white-space: normal;
+}
+
+.mailbox-directory-note {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 1.8rem 0 0;
+    padding: 0.4rem;
+}
+
+.mailbox-directory-note .note-pixel {
+    flex-shrink: 0;
+}
+
+.mailbox-directory-note p {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    line-height: 1.6;
+}
+
+/* 13. Login
+   -------------------------------------------------------------- */
+
+.login-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.login-wrapper {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-height: 0;
+    padding: 4rem 1.5rem 2rem;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+}
+
+.login-heading {
+    margin-bottom: 1.8rem;
+    text-align: center;
+}
+
+.login-heading h1 {
+    margin: 0.6rem 0;
+    font-size: 2.4rem;
+    font-weight: 900;
+    letter-spacing: -0.055em;
+}
+
+.login-heading .eyebrow {
+    margin-top: 1rem;
+}
+
+.login-subtitle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.login-lock {
+    display: inline-block;
+    width: 42px;
+    height: 50px;
+    color: var(--accent);
+}
+
+.login-card {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    background: var(--bg-soft);
+    border: 3px solid var(--brutal-ink);
+    box-shadow: 7px 7px 0 var(--brutal-shadow);
+}
+
+.login-card-content {
+    padding: 1.6rem;
+}
+
+/* Credentials */
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.login-form .form-group {
+    margin: 0;
+    gap: 0.5rem;
+}
+
+.login-form label {
+    color: var(--text-strong);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.login-form input[type="text"],
+.login-form input[type="password"] {
+    width: 100%;
+    padding: 0.8rem;
+    background: var(--bg-main);
+    color: var(--text-main);
+    border: var(--border);
+    box-shadow: var(--shadow-small);
+    font-size: 0.95rem;
+}
+
+.login-form input:focus {
+    border-color: var(--accent);
+    background: var(--bg-main);
+}
+
+.login-form input[type="password"] {
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+}
+
+.login-button {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 0.4rem;
+    padding: 0.8rem 1.1rem;
+    box-shadow: var(--shadow);
+    font-size: 1rem;
+    font-weight: 850;
+}
+
+.login-button span {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
+    font-weight: 900;
+}
+
+.login-button:hover span {
+    transform: translateX(4px);
+}
+
+/* Login feedback */
+.login-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+    background: var(--bg-main);
+    box-shadow: var(--shadow-small);
+}
+
+.login-error strong {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--accent);
+    font-size: 0.85rem;
+}
+
+.login-error p {
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+
+.login-statusbar {
+    padding: 0.7rem 0.9rem;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+}
+
+.login-statusbar > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.login-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    margin-top: 2rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.login-note .note-pixel {
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+}
+
+.login-footer {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 2rem 1rem;
+}
+
+/* 14. Responsive layouts
+   -------------------------------------------------------------- */
+
+@media (max-width: 850px) {
+    .topbar-inner {
+        padding: 0.85rem 1rem;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+    }
+
+    .mail-layout {
+        padding: 2.8rem 1rem 1rem;
+        grid-template-columns: 175px minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .mailboxes li a {
+        font-size: 0.82rem;
+        padding: 0.4rem 0.3rem;
+    }
+
+    .sidebar-note {
+        display: none;
+    }
+}
 
 @media (max-width: 760px) {
+    /* Inbox and navigation */
+    .mail-layout {
+        display: block;
+        padding: 2.6rem 0.8rem 1rem;
+    }
 
-    .message-page {
+    .mail-sidebar {
+        position: static;
+        margin-bottom: 1.4rem;
+    }
+
+    .compose-button {
+        width: fit-content;
+        margin-bottom: 0.7rem;
+        padding: 0.5rem 0.8rem;
+    }
+
+    .mailboxes ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.2rem;
+        padding: 0.35rem;
+    }
+
+    .mailboxes li + li {
+        margin: 0;
+    }
+
+    .mailboxes li a {
+        padding: 0.4rem;
+    }
+
+    .sidebar-manage {
+        padding: 0.45rem 0.7rem;
+    }
+
+    .mail-heading h1 {
+        font-size: 2rem;
+    }
+
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar-actions {
+        gap: 0.4rem;
+    }
+
+    .topbar-actions .btn {
+        padding: 0.35rem 0.5rem;
+    }
+
+    .message-list {
+        box-shadow: 3px 3px 0 var(--brutal-shadow);
+    }
+
+    .mail-footer {
+        padding-top: 1rem;
+    }
+
+    /* Page widths and reader */
+    .message-page,
+    .mailbox-page {
         width: calc(100% - 1.6rem);
     }
 
     .message-navigation {
         align-items: flex-start;
         flex-direction: column;
-
         gap: 0.65rem;
     }
 
     .message-meta-grid {
-        grid-template-columns:
-            60px
-            minmax(0, 1fr);
+        grid-template-columns: 60px minmax(0, 1fr);
     }
 
     .message-meta-grid dt,
@@ -1655,7 +2462,10 @@ textarea {
         font-size: 0.8rem;
     }
 
-    .message-body {
+    .message-body,
+    .compose-editor,
+    .mailbox-table-panel,
+    .login-card {
         box-shadow: var(--shadow);
     }
 
@@ -1677,622 +2487,35 @@ textarea {
         margin-left: auto;
     }
 
-}
-
-
-/* ==========================================
-   Reduced motion
-   ========================================== */
-
-@media (prefers-reduced-motion: reduce) {
-
-    .attachment-card:hover .attachment-pixel,
-    .message-reply-toolbar .btn:hover,
-    .message-reply-toolbar .btn:active {
-        transform: none;
+    /* Compose */
+    .compose-page {
+        width: 100%;
+        min-width: 0;
+        padding-inline: 0.8rem;
+        overflow-wrap: anywhere;
     }
 
-}
-
-
-/* ==========================================
-   COMPOSITION PAGE
-   ========================================== */
-
-.compose-page {
-    max-width: 1000px;
-}
-
-.compose-form {
-    min-width: 0;
-}
-
-
-/* ==========================================
-   Pixel-art pencil
-   ========================================== */
-
-.compose-pixel {
-    display: inline-block;
-
-    flex-shrink: 0;
-
-    width: 42px;
-    height: 42px;
-
-    margin-right: 0.6rem;
-
-    background: var(--accent);
-
-    clip-path: polygon(
-        75% 0,
-        87.5% 0,
-        87.5% 12.5%,
-        100% 12.5%,
-        100% 25%,
-        37.5% 87.5%,
-        0 100%,
-        12.5% 62.5%
-    );
-}
-
-.compose-pixel:hover {
-    transform: rotate(-12deg);
-}
-
-
-/* ==========================================
-   Status messages
-   ========================================== */
-
-.compose-notice,
-.compose-error {
-    display: flex;
-    align-items: flex-start;
-
-    gap: 0.85rem;
-
-    margin-bottom: 1.5rem;
-
-    box-shadow: var(--shadow-small);
-}
-
-.compose-notice .status-pixel {
-    margin-top: 0.45rem;
-}
-
-.compose-error {
-    border-left-width: 6px;
-}
-
-.compose-error strong {
-    display: block;
-
-    margin-bottom: 0.3rem;
-
-    color: var(--accent);
-}
-
-.compose-error p {
-    font-size: 0.9rem;
-}
-
-.error-pixel {
-    display: inline-grid;
-    place-items: center;
-
-    flex: 0 0 24px;
-
-    width: 24px;
-    height: 24px;
-
-    background: var(--accent);
-    color: var(--accent-text);
-
-    font-family: var(--font-mono);
-    font-weight: 900;
-
-    box-shadow: var(--shadow-small);
-}
-
-
-/* ==========================================
-   Envelope panel
-   ========================================== */
-
-.compose-envelope {
-    margin-bottom: 1.8rem;
-}
-
-.compose-envelope-fields {
-    padding: 0;
-}
-
-.compose-field {
-    display: grid;
-
-    grid-template-columns:
-        110px
-        minmax(0, 1fr);
-
-    min-height: 52px;
-
-    border-bottom: 1px solid var(--border-soft);
-}
-
-.compose-field-label {
-    display: flex;
-    align-items: center;
-
-    padding: 0.8rem 1rem;
-
-    background: var(--bg-soft);
-    color: var(--text-muted);
-
-    border-right: 1px solid var(--border-soft);
-
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 800;
-
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-
-/* ==========================================
-   Envelope inputs
-   ========================================== */
-
-.compose-field input[type="text"] {
-    width: 100%;
-
-    padding: 0.8rem 1rem;
-
-    background: var(--bg-main);
-    color: var(--text-main);
-
-    border: none;
-
-    font-size: 0.9rem;
-}
-
-.compose-field input[type="text"]::placeholder {
-    color: var(--text-muted);
-    opacity: 0.65;
-}
-
-.compose-field input[type="text"]:focus {
-    background: var(--bg-soft);
-
-    outline: none;
-
-    box-shadow:
-        inset 4px 0 0 var(--accent);
-}
-
-.compose-field input[type="text"]:focus-visible {
-    outline: 2px dashed var(--accent);
-    outline-offset: -3px;
-}
-
-
-/* ==========================================
-   Sender identity
-   ========================================== */
-
-.compose-sender {
-    display: flex;
-    align-items: center;
-
-    gap: 0.65rem;
-
-    padding: 0.8rem 1rem;
-
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-
-    overflow-wrap: anywhere;
-}
-
-
-/* ==========================================
-   Subject
-   ========================================== */
-
-.subject-field {
-    border-bottom: 2px solid var(--brutal-ink);
-}
-
-.subject-field .compose-field-label {
-    color: var(--accent);
-}
-
-.subject-field input[type="text"] {
-    font-weight: 750;
-}
-
-.compose-envelope-note {
-    padding: 0.65rem 1rem;
-
-    background: var(--bg-soft);
-    color: var(--text-muted);
-
-    font-size: 0.76rem;
-}
-
-
-/* ==========================================
-   Message editor
-   ========================================== */
-
-.compose-editor {
-    margin-bottom: 1.8rem;
-
-    border-width: 3px;
-
-    box-shadow: 6px 6px 0 var(--brutal-shadow);
-}
-
-
-/* ==========================================
-   Editor toolbar
-   ========================================== */
-
-.editor-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-
-    gap: 0.8rem;
-
-    padding: 0.8rem 1rem;
-
-    background: var(--bg-soft);
-
-    border-bottom: 2px solid var(--brutal-ink);
-}
-
-.editor-format {
-    display: flex;
-    align-items: center;
-
-    gap: 0.8rem;
-}
-
-.editor-format label {
-    color: var(--text-muted);
-
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 800;
-
-    letter-spacing: 0.06em;
-}
-
-.editor-format select {
-    min-width: 130px;
-
-    padding: 0.4rem 0.65rem;
-
-    background: var(--bg-main);
-
-    border: 2px solid var(--brutal-ink);
-
-    box-shadow: var(--shadow-small);
-
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-
-    cursor: pointer;
-}
-
-.editor-format select:hover {
-    border-color: var(--accent);
-}
-
-.editor-mode {
-    display: flex;
-    align-items: center;
-
-    gap: 0.5rem;
-
-    color: var(--text-muted);
-
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 750;
-
-    letter-spacing: 0.06em;
-}
-
-
-/* ==========================================
-   Writing area
-   ========================================== */
-
-.compose-editor textarea {
-    display: block;
-
-    width: 100%;
-
-    min-height: 420px;
-
-    margin: 0;
-    padding: 1.5rem;
-
-    background: var(--bg-main);
-    color: var(--text-main);
-
-    border: none;
-
-    font-family: var(--font-mono);
-    font-size: 0.88rem;
-    line-height: 1.8;
-
-    tab-size: 4;
-
-    resize: vertical;
-
-    caret-color: var(--accent);
-}
-
-.compose-editor textarea::placeholder {
-    color: var(--text-muted);
-    opacity: 0.6;
-}
-
-.compose-editor textarea:focus {
-    outline: none;
-
-    box-shadow:
-        inset 4px 0 0 var(--accent);
-}
-
-.compose-editor textarea:focus-visible {
-    outline: 2px dashed var(--accent);
-    outline-offset: -4px;
-}
-
-
-/* ==========================================
-   Retro editor status bar
-   ========================================== */
-
-.editor-statusbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 0.75rem;
-
-    padding: 0.55rem 1rem;
-
-    background: var(--header-bg);
-    color: var(--header-text);
-
-    border-top: 3px solid var(--accent);
-
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 750;
-
-    letter-spacing: 0.06em;
-}
-
-.editor-statusbar span:first-child::before {
-    content: "";
-
-    display: inline-block;
-
-    width: 7px;
-    height: 7px;
-
-    margin-right: 0.6rem;
-
-    background: var(--accent);
-}
-
-
-/* ==========================================
-   Attachment panel
-   ========================================== */
-
-.compose-attachments {
-    margin-bottom: 1.8rem;
-
-    background: var(--bg-soft);
-}
-
-.compose-attachments-content {
-    padding: 1rem;
-}
-
-.original-attachments {
-    padding: 0.8rem;
-
-    margin-bottom: 1rem;
-
-    background: var(--bg-main);
-
-    border: 1px solid var(--border-soft);
-    border-left: 4px solid var(--accent);
-}
-
-.attachment-picker {
-    display: flex;
-    align-items: center;
-
-    gap: 1.2rem;
-    padding: 0.5rem;
-}
-
-.attachment-picker-fields {
-    flex: 1;
-
-    min-width: 0;
-}
-
-.attachment-picker-fields label {
-    display: block;
-
-    margin-bottom: 0.6rem;
-
-    font-size: 0.9rem;
-    font-weight: 800;
-}
-
-.attachment-picker:hover .attachment-pixel {
-    transform: rotate(-6deg);
-}
-
-
-/* ==========================================
-   Native file input
-   ========================================== */
-
-.attachment-picker input[type="file"] {
-    display: block;
-
-    width: 100%;
-
-    padding: 0.65rem;
-
-    background: var(--bg-main);
-
-    border: 2px dashed var(--brutal-ink);
-
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-
-    cursor: pointer;
-}
-
-.attachment-picker input[type="file"]:hover {
-    border-color: var(--accent);
-}
-
-.attachment-picker input[type="file"]::file-selector-button {
-    margin-right: 0.8rem;
-    padding: 0.4rem 0.65rem;
-
-    background: var(--bg-soft);
-    color: var(--text-main);
-
-    border: 2px solid var(--brutal-ink);
-    border-radius: 0;
-
-    box-shadow: var(--shadow-small);
-
-    font-family: var(--font-main);
-    font-weight: 800;
-
-    cursor: pointer;
-}
-
-.attachment-picker input[type="file"]::file-selector-button:hover {
-    background: var(--accent);
-    color: var(--accent-text);
-}
-
-.attachment-picker .attachment-meta {
-    margin-top: 0.7rem;
-}
-
-
-/* ==========================================
-   Send and save actions
-   ========================================== */
-
-.compose-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-
-    gap: 1.5rem;
-
-    padding: 0.5rem 0 1rem;
-}
-
-.compose-action-buttons {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-
-    gap: 1rem;
-}
-
-.compose-action-buttons .btn {
-    min-height: 46px;
-
-    padding: 0.75rem 1.3rem;
-
-    box-shadow: var(--shadow);
-
-    font-weight: 850;
-}
-
-
-/* ==========================================
-   Send button
-   ========================================== */
-
-.send-button {
-    gap: 1rem;
-}
-
-.send-button span {
-    display: inline-block;
-
-    font-family: var(--font-mono);
-    font-size: 1.2rem;
-    font-weight: 900;
-}
-
-.send-button:hover {
-    transform: rotate(-2deg);
-}
-
-.send-button:hover span {
-    transform: translateX(3px);
-}
-
-
-/* ==========================================
-   Save draft button
-   ========================================== */
-
-.draft-button:hover {
-    transform: rotate(2deg);
-}
-
-.compose-action-buttons .btn:active {
-    transform: translate(3px, 3px);
-
-    box-shadow: none;
-}
-
-.compose-action-note {
-    color: var(--text-muted);
-
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 750;
-
-    letter-spacing: 0.08em;
-}
-
-
-/* ==========================================
-   Mobile
-   ========================================== */
-
-@media (max-width: 760px) {
-
-    .compose-page {
-        width: calc(100% - 1.6rem);
+    /* Keep native controls from determining the width of a form section. */
+    .compose-form,
+    .compose-form .form-group {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .compose-form > *,
+    .compose-page .mail-heading > div,
+    .compose-page .mail-footer > *,
+    .compose-sender,
+    .editor-format,
+    .schedule-controls > *,
+    .compose-action-buttons > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .compose-form input[type="file"]::file-selector-button {
+        max-width: 100%;
+        white-space: normal;
     }
 
     .compose-pixel {
@@ -2301,30 +2524,17 @@ textarea {
     }
 
     .compose-field {
-        grid-template-columns:
-            75px
-            minmax(0, 1fr);
+        grid-template-columns: 75px minmax(0, 1fr);
     }
 
     .compose-field-label {
         padding: 0.65rem;
-
         font-size: 0.7rem;
     }
 
-    .compose-field input[type="text"] {
-        padding: 0.65rem;
-        font-size: 16px;
-    }
-    
+    .compose-field input[type="text"],
     .compose-sender {
         padding: 0.65rem;
-        font-size: 0.82rem;
-    }
-
-
-    .compose-editor {
-        box-shadow: var(--shadow);
     }
 
     .editor-toolbar {
@@ -2337,7 +2547,6 @@ textarea {
 
     .editor-format select {
         min-width: 110px;
-        font-size: 16px;
     }
 
     .editor-mode {
@@ -2346,10 +2555,7 @@ textarea {
 
     .compose-editor textarea {
         min-height: 320px;
-
         padding: 1rem;
-
-        font-size: 16px;
     }
 
     .compose-attachments-content {
@@ -2368,554 +2574,29 @@ textarea {
 
     .compose-action-buttons {
         width: 100%;
-
         gap: 0.8rem;
     }
 
     .compose-action-buttons .btn {
         flex: 1;
-
         padding: 0.65rem 0.8rem;
-
         font-size: 0.85rem;
     }
 
-}
-
-
-/* ==========================================
-   Reduced motion
-   ========================================== */
-
-@media (prefers-reduced-motion: reduce) {
-
-    .compose-pixel:hover,
-    .attachment-picker:hover .attachment-pixel,
-    .send-button:hover,
-    .send-button:hover span,
-    .draft-button:hover {
-        transform: none;
+    .schedule-controls .btn,
+    .compose-action-buttons .btn {
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
-}
-
-
-/* ==========================================
-   MAILBOX MANAGEMENT PAGE
-   ========================================== */
-
-.mailbox-page {
-    max-width: 1200px;
-}
-
-
-/* ==========================================
-   Pixel-art folder decoration
-   ========================================== */
-
-.mailbox-heading-pixel {
-    flex: 0 0 42px;
-
-    width: 42px;
-    height: 34px;
-
-    margin-right: 0.6rem;
-
-    color: var(--accent);
-}
-
-.mailbox-heading-pixel:hover {
-    transform: rotate(-8deg);
-}
-
-
-/* ==========================================
-   Create mailbox panel
-   ========================================== */
-
-.mailbox-create {
-    margin-bottom: 2.5rem;
-
-    background: var(--bg-soft);
-}
-
-.mailbox-create-form {
-    padding: 1.2rem;
-}
-
-.mailbox-create-field > label {
-    display: block;
-
-    margin-bottom: 0.65rem;
-
-    font-size: 0.85rem;
-    font-weight: 800;
-}
-
-.mailbox-create-input {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-
-    gap: 1rem;
-}
-
-.mailbox-create-input .folder-pixel {
-    flex: 0 0 26px;
-
-    width: 26px;
-    height: 21px;
-
-    color: var(--accent);
-}
-
-.mailbox-create-input input {
-    flex: 1 1 180px;
-
-    min-width: 0;
-    width: 100%;
-
-    padding: 0.7rem 0.85rem;
-}
-
-.mailbox-create-button {
-    padding: 0.65rem 1.2rem;
-
-    box-shadow: var(--shadow);
-}
-
-.mailbox-create-button span {
-    font-family: var(--font-mono);
-    font-size: 1.35rem;
-    font-weight: 900;
-    line-height: 1;
-}
-
-.mailbox-create-button:hover {
-    transform: rotate(-2deg);
-}
-
-.mailbox-create-button:active {
-    transform: translate(3px, 3px);
-
-    box-shadow: none;
-}
-
-
-/* ==========================================
-   Mailbox directory heading
-   ========================================== */
-
-.mailbox-directory-heading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-
-    gap: 1rem;
-
-    margin-bottom: 1.2rem;
-}
-
-.mailbox-directory-heading h2 {
-    font-size: 1.55rem;
-    font-weight: 900;
-
-    letter-spacing: -0.035em;
-}
-
-
-/* ==========================================
-   Mailbox table wrapper
-   ========================================== */
-
-.mailbox-table-panel {
-    border-width: 3px;
-
-    box-shadow: 6px 6px 0 var(--brutal-shadow);
-}
-
-
-/* ==========================================
-   Mailbox table
-   ========================================== */
-
-.mailbox-table {
-    width: 100%;
-    min-width: 760px;
-
-    border-collapse: separate;
-    border-spacing: 0;
-
-    table-layout: fixed;
-
-    font-size: 0.85rem;
-}
-
-.mailbox-table th:first-child {
-    width: 27%;
-}
-
-.mailbox-table th:nth-child(2) {
-    width: 40%;
-}
-
-.mailbox-table th:last-child {
-    width: 33%;
-}
-
-
-/* ==========================================
-   Table header
-   ========================================== */
-
-.mailbox-table thead th {
-    padding: 0.85rem 1rem;
-
-    background: var(--header-bg);
-    color: var(--header-text);
-
-    border-bottom: 3px solid var(--accent);
-    border-right: 1px solid var(--border-soft);
-
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 800;
-
-    text-align: left;
-    text-transform: uppercase;
-
-    letter-spacing: 0.06em;
-}
-
-.mailbox-table thead th:first-child {
-    box-shadow: inset 5px 0 0 var(--accent);
-}
-
-.mailbox-table thead th:last-child {
-    border-right: none;
-}
-
-.mailbox-table thead th:last-child::after {
-    content: "";
-
-    display: inline-block;
-
-    width: 7px;
-    height: 7px;
-
-    margin-left: 1.2rem;
-
-    background: var(--accent);
-
-    box-shadow:
-        -10px 0 0 var(--header-text);
-}
-
-
-/* ==========================================
-   Table rows
-   ========================================== */
-
-.mailbox-table tbody td {
-    padding: 1rem;
-
-    border-bottom: 2px solid var(--border-soft);
-    border-right: 1px solid var(--border-soft);
-
-    vertical-align: middle;
-}
-
-.mailbox-table tbody td:last-child {
-    border-right: none;
-}
-
-.mailbox-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.mailbox-table tbody tr:nth-child(even) {
-    background: var(--bg-soft);
-}
-
-.mailbox-table tbody tr:hover {
-    background: var(--bg-hover);
-}
-
-.mailbox-table tbody tr:hover td:first-child {
-    box-shadow: inset 4px 0 0 var(--accent);
-}
-
-
-/* ==========================================
-   Mailbox identity
-   ========================================== */
-
-.mailbox-identity {
-    display: flex;
-    align-items: center;
-
-    gap: 0.8rem;
-}
-
-.mailbox-identity > div {
-    min-width: 0;
-}
-
-.mailbox-identity .folder-pixel {
-    flex: 0 0 22px;
-
-    width: 22px;
-    height: 18px;
-
-    color: var(--accent);
-}
-
-.managed-mailbox-name {
-    display: block;
-
-    font-size: 0.92rem;
-    font-weight: 800;
-
-    overflow-wrap: anywhere;
-}
-
-.mailbox-table tbody tr:hover .folder-pixel {
-    transform: rotate(-7deg);
-}
-
-
-/* ==========================================
-   Protected mailbox indicator
-   ========================================== */
-
-.mailbox-protection-tag {
-    display: inline-block;
-
-    margin-top: 0.4rem;
-    padding: 0.15rem 0.4rem;
-
-    background: var(--bg-soft);
-    color: var(--text-muted);
-
-    border: 1px solid var(--border-soft);
-
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    font-weight: 800;
-
-    letter-spacing: 0.055em;
-}
-
-.mailbox-protection {
-    display: flex;
-    align-items: center;
-
-    gap: 0.85rem;
-
-    color: var(--text-muted);
-
-    font-size: 0.8rem;
-    font-weight: 650;
-
-    overflow-wrap: anywhere;
-}
-
-.mailbox-protected .folder-pixel {
-    color: var(--text-muted);
-}
-
-
-/* ==========================================
-   Pixel-art padlock
-   ========================================== */
-
-.lock-pixel {
-    display: inline-block;
-
-    flex: 0 0 18px;
-
-    width: 18px;
-    height: 22px;
-
-    background: currentColor;
-
-    clip-path: polygon(
-        22% 0,
-        78% 0,
-        78% 14%,
-        90% 14%,
-        90% 43%,
-        100% 43%,
-        100% 100%,
-        0 100%,
-        0 43%,
-        10% 43%,
-        10% 14%,
-        22% 14%,
-        22% 0,
-        33% 14%,
-        33% 43%,
-        67% 43%,
-        67% 14%,
-        33% 14%
-    );
-}
-
-
-/* ==========================================
-   Rename mailbox
-   ========================================== */
-
-.mailbox-rename-form {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-
-    gap: 0.65rem;
-
-    margin: 0;
-}
-
-.mailbox-rename-form input[type="text"] {
-    flex: 1 1 120px;
-
-    min-width: 0;
-    width: 100%;
-
-    padding: 0.45rem 0.55rem;
-
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-}
-
-.mailbox-rename-button:hover {
-    transform: rotate(-2deg);
-}
-
-.mailbox-rename-button:active {
-    transform: translate(2px, 2px);
-
-    box-shadow: none;
-}
-
-
-/* ==========================================
-   Delete mailbox
-   ========================================== */
-
-.mailbox-delete-details {
-    width: 100%;
-}
-
-.mailbox-delete-details > summary {
-    width: fit-content;
-
-    list-style: none;
-}
-
-.mailbox-delete-details > summary::-webkit-details-marker {
-    display: none;
-}
-
-.mailbox-delete-details > summary::before {
-    content: "+";
-
-    font-family: var(--font-mono);
-    font-weight: 900;
-}
-
-.mailbox-delete-details[open] > summary::before {
-    content: "−";
-}
-
-.mailbox-delete-details > summary:hover {
-    transform: rotate(2deg);
-}
-
-.mailbox-delete-details[open] > summary {
-    background: var(--accent);
-    color: var(--accent-text);
-}
-
-
-/* ==========================================
-   Deletion confirmation
-   ========================================== */
-
-.mailbox-delete-form {
-    display: flex;
-    align-items: flex-start;
-    flex-direction: column;
-
-    gap: 0.8rem;
-
-    margin-top: 0.85rem;
-    padding: 0.8rem;
-
-    background: var(--bg-main);
-
-    border: 1px solid var(--border-soft);
-    border-left: 4px solid var(--accent);
-}
-
-.mailbox-delete-form .check-label {
-    color: var(--text-muted);
-
-    font-size: 0.75rem;
-}
-
-.mailbox-delete-form input[type="checkbox"] {
-    flex-shrink: 0;
-}
-
-.mailbox-delete-form .btn {
-    max-width: 100%;
-
-    white-space: normal;
-}
-
-
-/* ==========================================
-   Storage information
-   ========================================== */
-
-.mailbox-directory-note {
-    display: flex;
-    align-items: center;
-
-    gap: 0.85rem;
-
-    margin: 1.8rem 0 0;
-
-    padding: 0.4rem;
-}
-
-.mailbox-directory-note .note-pixel {
-    flex-shrink: 0;
-}
-
-.mailbox-directory-note p {
-    color: var(--text-muted);
-
-    font-family: var(--font-mono);
-    font-size: 0.73rem;
-    line-height: 1.6;
-}
-
-
-/* ==========================================
-   Mobile
-   ========================================== */
-
-@media (max-width: 760px) {
-
-    .mailbox-page {
-        width: calc(100% - 1.6rem);
+    .editor-format,
+    .editor-statusbar {
+        flex-wrap: wrap;
     }
 
+    /* Mailbox management */
     .mailbox-heading-pixel {
         flex-basis: 30px;
-
         width: 30px;
         height: 25px;
     }
@@ -2948,10 +2629,6 @@ textarea {
         font-size: 1.25rem;
     }
 
-    .mailbox-table-panel {
-        box-shadow: var(--shadow);
-    }
-
     .mailbox-table {
         min-width: 680px;
     }
@@ -2965,370 +2642,13 @@ textarea {
         align-items: flex-start;
     }
 
-}
-
-
-/* ==========================================
-   Reduced motion
-   ========================================== */
-
-@media (prefers-reduced-motion: reduce) {
-
-    .mailbox-heading-pixel:hover,
-    .mailbox-create-button:hover,
-    .mailbox-create-button:active,
-    .mailbox-table tbody tr:hover .folder-pixel,
-    .mailbox-rename-button:hover,
-    .mailbox-rename-button:active,
-    .mailbox-delete-details > summary:hover {
-        transform: none;
-    }
-
-}
-
-
-/* ==========================================
-   LOGIN PAGE
-   ========================================== */
-
-.login-page {
-    display: flex;
-    flex-direction: column;
-
-    min-height: 100vh;
-}
-
-
-/* ==========================================
-   Authentication layout
-   ========================================== */
-
-.login-wrapper {
-    display: grid;
-    place-items: center;
-
-    flex: 1;
-
-    min-height: 0;
-
-    padding: 4rem 1.5rem 2rem;
-}
-
-.login-container {
-    width: 100%;
-    max-width: 420px;
-}
-
-
-/* ==========================================
-   Login heading
-   ========================================== */
-
-.login-heading {
-    margin-bottom: 1.8rem;
-
-    text-align: center;
-}
-
-.login-heading h1 {
-    margin: 0.6rem 0;
-
-    font-size: 2.4rem;
-    font-weight: 900;
-
-    letter-spacing: -0.055em;
-}
-
-.login-heading .eyebrow {
-    margin-top: 1rem;
-}
-
-.login-subtitle {
-    color: var(--text-muted);
-
-    font-size: 0.9rem;
-}
-
-
-/* ==========================================
-   Pixel-art padlock
-   ========================================== */
-
-.login-lock {
-    display: inline-block;
-
-    width: 42px;
-    height: 50px;
-
-    color: var(--accent);
-}
-
-.login-lock:hover {
-    transform: rotate(-12deg);
-}
-
-
-/* ==========================================
-   Authentication panel
-   ========================================== */
-
-.login-card {
-    width: 100%;
-
-    max-width: none;
-
-    padding: 0;
-
-    background: var(--bg-soft);
-
-    border: 3px solid var(--brutal-ink);
-
-    box-shadow: 7px 7px 0 var(--brutal-shadow);
-}
-
-.login-card-content {
-    padding: 1.6rem;
-}
-
-
-/* ==========================================
-   Login form
-   ========================================== */
-
-.login-form {
-    display: flex;
-    flex-direction: column;
-
-    gap: 1.2rem;
-}
-
-.login-form .form-group {
-    margin: 0;
-
-    gap: 0.5rem;
-}
-
-.login-form label {
-    color: var(--text-strong);
-
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 800;
-
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-}
-
-
-/* ==========================================
-   Authentication inputs
-   ========================================== */
-
-.login-form input[type="text"],
-.login-form input[type="password"] {
-    width: 100%;
-
-    padding: 0.8rem;
-
-    background: var(--bg-main);
-    color: var(--text-main);
-
-    border: 2px solid var(--brutal-ink);
-
-    box-shadow: var(--shadow-small);
-
-    font-size: 0.95rem;
-}
-
-.login-form input::placeholder {
-    color: var(--text-muted);
-
-    opacity: 0.65;
-}
-
-.login-form input:focus {
-    border-color: var(--accent);
-
-    background: var(--bg-main);
-}
-
-.login-form input[type="password"] {
-    font-family: var(--font-mono);
-
-    letter-spacing: 0.08em;
-}
-
-
-/* ==========================================
-   Login button
-   ========================================== */
-
-.login-button {
-    display: flex;
-    justify-content: space-between;
-
-    width: 100%;
-
-    min-height: 48px;
-
-    margin-top: 0.4rem;
-    padding: 0.8rem 1.1rem;
-
-    box-shadow: var(--shadow);
-
-    font-size: 1rem;
-    font-weight: 850;
-}
-
-.login-button span {
-    display: inline-block;
-
-    font-family: var(--font-mono);
-    font-size: 1.3rem;
-    font-weight: 900;
-}
-
-.login-button:hover {
-    transform: rotate(-1.5deg);
-}
-
-.login-button:hover span {
-    transform: translateX(4px);
-}
-
-.login-button:active {
-    transform: translate(3px, 3px);
-
-    box-shadow: none;
-}
-
-
-/* ==========================================
-   Authentication errors
-   ========================================== */
-
-.login-error {
-    display: flex;
-    align-items: flex-start;
-
-    gap: 0.8rem;
-
-    margin-bottom: 1.5rem;
-
-    background: var(--bg-main);
-
-    box-shadow: var(--shadow-small);
-}
-
-.login-error strong {
-    display: block;
-
-    margin-bottom: 0.3rem;
-
-    color: var(--accent);
-
-    font-size: 0.85rem;
-}
-
-.login-error p {
-    font-size: 0.8rem;
-
-    overflow-wrap: anywhere;
-}
-
-
-/* ==========================================
-   Terminal status bar
-   ========================================== */
-
-.login-statusbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 0.75rem;
-
-    padding: 0.7rem 0.9rem;
-
-    background: var(--header-bg);
-    color: var(--header-text);
-
-    border-top: 3px solid var(--accent);
-
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    font-weight: 800;
-
-    letter-spacing: 0.05em;
-}
-
-.login-statusbar > span:first-child {
-    display: flex;
-    align-items: center;
-
-    gap: 0.5rem;
-}
-
-
-/* ==========================================
-   Decorative note
-   ========================================== */
-
-.login-note {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 0.7rem;
-
-    margin-top: 2rem;
-
-    color: var(--text-muted);
-
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 700;
-
-    letter-spacing: 0.08em;
-}
-
-.login-note .note-pixel {
-    flex-shrink: 0;
-
-    width: 13px;
-    height: 13px;
-}
-
-
-/* ==========================================
-   Page footer
-   ========================================== */
-
-.login-footer {
-    width: 100%;
-    max-width: 1600px;
-
-    margin: 0 auto;
-    padding: 0 2rem 1rem;
-}
-
-
-/* ==========================================
-   Mobile
-   ========================================== */
-
-@media (max-width: 760px) {
-
+    /* Login */
     .login-wrapper {
         padding: 3rem 1rem 2rem;
     }
 
     .login-heading h1 {
         font-size: 2rem;
-    }
-
-    .login-card {
-        box-shadow: var(--shadow);
     }
 
     .login-card-content {
@@ -3348,61 +2668,26 @@ textarea {
         padding: 0 1rem 1rem;
     }
 
-}
-
-
-/* ==========================================
-   Reduced motion
-   ========================================== */
-
-@media (prefers-reduced-motion: reduce) {
-
-    .login-lock:hover,
-    .login-button:hover,
-    .login-button:hover span,
-    .login-button:active {
-        transform: none;
-    }
-
-}
-
-
-/* ==========================================
-   MOBILE INBOX — STACKED MESSAGE CARDS
-   ========================================== */
-
-@media (max-width: 760px) {
-
-
-    /* ==========================================
-       Disable horizontal scrolling
-       ========================================== */
-
+    /* Shared mobile table layout */
     .message-list .table-scroll {
         overflow: visible;
     }
 
-    .mail-table {
+    .mail-table,
+    .mail-table tbody {
         display: block;
-
         width: 100%;
-        min-width: 0;
+    }
 
+    .mail-table {
+        min-width: 0;
         table-layout: auto;
     }
 
-
-    /* ==========================================
-       Convert the table header into a
-       select-all toolbar
-       ========================================== */
-
     .mail-table thead {
         display: block;
-
         background: var(--bg-soft);
-
-        border-bottom: 2px solid var(--brutal-ink);
+        border-bottom: var(--border);
     }
 
     .mail-table thead tr {
@@ -3416,98 +2701,54 @@ textarea {
     .mail-table thead .col-check {
         display: flex;
         align-items: center;
-
         gap: 0.65rem;
-
         width: 100%;
-
         padding: 0.75rem 1rem;
-
         background: var(--bg-soft);
         color: var(--text-main);
-
         border: none;
-
         text-align: left;
     }
 
     .mail-table thead .col-check::after {
         content: "SELECT ALL";
-
         font-family: var(--font-mono);
         font-size: 0.7rem;
         font-weight: 750;
-
         letter-spacing: 0.05em;
     }
 
-
-    /* ==========================================
-       Message buffer
-       ========================================== */
-
-    .mail-table tbody {
-        display: block;
-
-        width: 100%;
+    .mail-table tbody tr {
+        padding: 1rem;
+        border-bottom: var(--divider);
     }
 
-
-    /* ==========================================
-       Individual message cards
-       ========================================== */
-
-    .mail-table tbody tr {
+    /* Inbox cards */
+    .mail-table:where(:not(.scheduled-table)) tbody tr {
         display: grid;
-
-        grid-template-columns:
-            20px
-            minmax(0, 1fr)
-            auto;
-
+        grid-template-columns: 20px minmax(0, 1fr) auto;
         grid-template-areas:
             "check address address"
             "subject subject subject"
             "date date uid";
-
         align-items: center;
-
         gap: 0.5rem 0.65rem;
-
-        padding: 1rem;
-
-        border-bottom: 1px solid var(--border-soft);
     }
 
     .mail-table tbody tr:last-child {
         border-bottom: none;
     }
 
-
-    /* ==========================================
-       Reset individual table cells
-       ========================================== */
-
     .mail-table tbody td {
         display: block;
-
         min-width: 0;
-
         padding: 0;
-
         border: none;
-
         overflow-wrap: anywhere;
     }
 
-
-    /* ==========================================
-       Message selection
-       ========================================== */
-
     .mail-table .check-cell {
         grid-area: check;
-
         text-align: left;
     }
 
@@ -3516,74 +2757,41 @@ textarea {
         height: 1.1rem;
     }
 
-
-    /* ==========================================
-       Sender / recipient
-       ========================================== */
-
     .mail-table .address-cell {
         grid-area: address;
-
         font-size: 0.8rem;
-
         color: var(--text-muted);
-
-        overflow-wrap: anywhere;
     }
 
     .mail-table .is-unread .address-cell {
         color: var(--text-strong);
-
-        font-weight: 800;
     }
-
-
-    /* ==========================================
-       Message subject
-       ========================================== */
 
     .mail-table .subject-cell {
         grid-area: subject;
     }
 
     .mail-table .message-link {
-        display: flex;
-        align-items: baseline;
-
         gap: 0.5rem;
-
         width: 100%;
-
         padding: 0.3rem 0;
-
         font-size: 1rem;
         line-height: 1.45;
     }
 
     .mail-table .subject-text {
-        overflow-wrap: anywhere;
-
         white-space: normal;
     }
 
-
-    /* ==========================================
-       Date and UID
-       ========================================== */
-
     .mail-table .date-cell {
         grid-area: date;
-
         font-size: 0.7rem;
-
         white-space: normal;
     }
 
     .mail-table .uid-cell {
         grid-area: uid;
-
         font-size: 0.65rem;
-
         text-align: right;
     }
 
@@ -3591,62 +2799,110 @@ textarea {
         content: "UID ";
     }
 
-
-    /* ==========================================
-       Unread message indicator
-       ========================================== */
-
     .mail-table .is-unread {
-        box-shadow:
-            inset 4px 0 0 var(--accent);
+        box-shadow: var(--inset-accent);
     }
 
     .mail-table .is-unread .check-cell {
         box-shadow: none;
     }
 
-
-    /* ==========================================
-       Selected messages
-       ========================================== */
-
-    .mail-table tbody tr.is-selected {
-        background: color-mix(
-            in srgb,
-            var(--accent) 15%,
-            var(--bg-main)
-        );
-    }
-
-
-    /* ==========================================
-       Empty mailbox / search results
-       ========================================== */
-
     .mail-table tbody tr:has(.empty-state) {
         display: block;
-
         padding: 0;
     }
 
-    .mail-table .empty-state {
-        display: block;
-
+    .mail-table tbody td.empty-state {
         width: 100%;
-
-        padding: 2rem 1rem !important;
+        padding: 2rem 1rem;
     }
 
+    /* Scheduled cards */
+    .scheduled-table thead {
+        display: none;
+    }
+
+    .mail-table:where(.scheduled-table) tbody tr {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+        border-bottom: var(--border);
+    }
+
+    .mail-table.scheduled-table tbody tr td {
+        width: 100%;
+        white-space: normal;
+    }
+
+    .scheduled-table .scheduled-recipients {
+        order: 1;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    .scheduled-table .scheduled-subject {
+        order: 2;
+        font-size: 1rem;
+        font-weight: 800;
+    }
+
+    .scheduled-table .scheduled-date {
+        order: 3;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .scheduled-table .scheduled-actions {
+        order: 4;
+        margin-top: 0.35rem;
+    }
+
+    .scheduled-table .scheduled-actions form {
+        margin: 0;
+    }
 }
 
+@media (max-width: 640px) {
+    .schedule-controls {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+    }
 
-/* ==========================================
-   VERY SMALL SCREENS
-   ========================================== */
+    .schedule-controls input[type="datetime-local"] {
+        width: 100%;
+        min-inline-size: 0;
+    }
+
+    /* Allow the iOS date display to shrink within the control. */
+    .schedule-controls input::-webkit-date-and-time-value {
+        min-width: 0;
+        text-align: left;
+    }
+}
 
 @media (max-width: 380px) {
+    .compose-field {
+        grid-template-columns: minmax(0, 1fr);
+    }
 
-    .mail-table tbody tr {
+    .compose-field-label {
+        border-right: 0;
+        padding-block: 0.4rem;
+    }
+
+    .attachment-picker .attachment-pixel {
+        display: none;
+    }
+
+    .compose-action-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .mail-table:where(:not(.scheduled-table)) tbody tr {
         padding: 0.8rem;
     }
 
@@ -3662,280 +2918,52 @@ textarea {
     .mail-table .uid-cell {
         font-size: 0.62rem;
     }
-
 }
 
-/* ==========================================
-   FULLY CLICKABLE MESSAGE ROWS
-   ========================================== */
+/* 15. Touch input and reduced motion
+   -------------------------------------------------------------- */
 
-.mail-table tbody tr:not(:has(.empty-state)) {
-    position: relative;
-
-    cursor: pointer;
+@media (max-width: 760px), (any-pointer: coarse) {
+    /* Keep editable controls at least 16px on phones, including landscape. */
+    input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: max(16px, 1rem) !important;
+    }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
 
-/* Extend the subject link across the entire row */
-
-.mail-table .message-link::after {
-    content: "";
-
-    position: absolute;
-
-    inset: 0;
-
-    z-index: 1;
+    .btn:hover,
+    .btn:active,
+    .mail-brand:hover .pixel-logo,
+    .attachment-card:hover .attachment-pixel,
+    .attachment-picker:hover .attachment-pixel,
+    .compose-pixel:hover,
+    .send-button:hover span,
+    .mailbox-heading-pixel:hover,
+    .mailbox-table tbody tr:hover .folder-pixel,
+    .mailbox-delete-details > summary:hover,
+    .login-lock:hover,
+    .login-button:hover span {
+        transform: none !important;
+    }
 }
 
+@media (max-width: 760px), (any-pointer: coarse) {
 
-/* Keep selection checkboxes independently clickable */
-
-.mail-table .check-cell input {
-    position: relative;
-
-    z-index: 2;
-
-    cursor: pointer;
-}
-
-
-/* Highlight the entire row on hover */
-
-.mail-table tbody tr:not(:has(.empty-state)):hover {
-    background: var(--bg-hover);
-
-    box-shadow:
-        inset 4px 0 0 var(--accent);
-}
-
-
-/* Keyboard accessibility */
-
-.mail-table tbody tr:has(.message-link:focus-visible) {
-    outline: 2px dashed var(--accent);
-
-    outline-offset: -3px;
-}
-
-
-/* Preserve selected message highlighting */
-
-.mail-table tbody tr.is-selected,
-.mail-table tbody tr.is-selected:hover {
-    background: color-mix(
-        in srgb,
-        var(--accent) 15%,
-        var(--bg-main)
-    );
-}
-
-
-/* ==========================================
-   Disabled form controls
-   ========================================== */
-
-select:disabled,
-input:disabled {
-    opacity: 0.43;
-
-    cursor: not-allowed;
-
-    box-shadow: none;
-}
-
-@media (max-width: 760px) {
-
-    input,
-    textarea,
-    select {
-        font-size: 16px;
+    .compose-page .compose-form .compose-field input[type="text"],
+    .compose-page .compose-form textarea,
+    .compose-page .compose-form select,
+    .compose-page .compose-form input[type="datetime-local"] {
+        font-size: 18px !important;
     }
 
 }
-
-/* ==========================================
-   Scheduled submission
-   ========================================== */
-
-.schedule-controls {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-}
-
-.schedule-controls label {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--text-muted);
-}
-
-.schedule-controls input[type="datetime-local"] {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-}
-
-@media (max-width: 640px) {
-
-    .schedule-controls {
-        width: 100%;
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .schedule-controls input[type="datetime-local"] {
-        width: 100%;
-        font-size: 16px;
-    }
-
-}
-
-/* ==========================================
-   Scheduled mailbox
-   ========================================== */
-
-.scheduled-mailbox {
-    border-top: 1px dashed var(--border-soft);
-    padding-top: 0.4rem;
-    margin-top: 0.4rem;
-}
-
-.clock-pixel {
-    position: relative;
-
-    width: 14px;
-    height: 14px;
-
-    flex-shrink: 0;
-
-    border: 2px solid currentColor;
-}
-
-.clock-pixel::before {
-    content: "";
-
-    position: absolute;
-
-    top: 1px;
-    left: 4px;
-
-    width: 2px;
-    height: 5px;
-
-    background: currentColor;
-}
-
-.clock-pixel::after {
-    content: "";
-
-    position: absolute;
-
-    top: 5px;
-    left: 4px;
-
-    width: 4px;
-    height: 2px;
-
-    background: currentColor;
-}
-
-.btn.danger-solid {
-    background: var(--accent);
-    color: var(--accent-text);
-}
-
-.btn.danger-solid:not(:disabled):hover {
-    background: var(--accent-hover);
-}
-
-/* ==========================================
-   Scheduled emails — mobile layout
-   ========================================== */
-
-@media (max-width: 640px) {
-
-    .mail-table.scheduled-table {
-        display: block;
-
-        width: 100%;
-        min-width: 0;
-    }
-
-    .scheduled-table thead {
-        display: none;
-    }
-
-    .scheduled-table tbody {
-        display: block;
-        width: 100%;
-    }
-
-    .mail-table.scheduled-table tbody tr {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-
-        gap: 0.65rem;
-
-        padding: 1rem;
-
-        border-bottom: 2px solid var(--brutal-ink);
-    }
-
-    .mail-table.scheduled-table tbody tr:last-child {
-        border-bottom: none;
-    }
-
-    .mail-table.scheduled-table tbody tr td {
-        display: block;
-
-        width: 100%;
-        min-width: 0;
-
-        padding: 0;
-
-        border: none;
-
-        white-space: normal;
-        overflow-wrap: anywhere;
-    }
-
-    .scheduled-table .scheduled-recipients {
-        order: 1;
-
-        font-size: 0.85rem;
-        color: var(--text-muted);
-    }
-
-    .scheduled-table .scheduled-subject {
-        order: 2;
-
-        font-size: 1rem;
-        font-weight: 800;
-    }
-
-    .scheduled-table .scheduled-date {
-        order: 3;
-
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-
-        color: var(--text-muted);
-    }
-
-    .scheduled-table .scheduled-actions {
-        order: 4;
-
-        margin-top: 0.35rem;
-    }
-
-    .scheduled-table .scheduled-actions form {
-        margin: 0;
-    }
-
-}
-
-
-
 
